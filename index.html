@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Case study: Intentional YouTube — Marianne Miettinen</title>
+<title>Otso – Intentional Videos: UX case study — Marianne Miettinen</title>
 <meta name="description" content="An interactive UX case study: how market research turned Intentional YouTube from a productivity nag into a shipped Chrome extension.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,7 +13,7 @@
      is why a deployed change could sit live and invisible for days. Bump the
      number in ALL FOUR places below whenever styles.css or the scripts change,
      and every visitor picks up the new files on their next load. -->
-<link rel="stylesheet" href="styles.css?v=2">
+<link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
 
@@ -21,7 +21,7 @@
 
 <!-- ── Top bar: title · tracker · about ────────────────────────────────── -->
 <header class="topbar">
-  <button class="brand" id="brandBtn" data-goto="home">
+  <button class="brand" id="brandBtn" data-goto="study">
     Marianne&nbsp;Miettinen <span>Portfolio</span>
   </button>
 
@@ -40,7 +40,10 @@
   <nav class="topnav" id="topnav">
     <!-- Order is deliberate: the flagship case study first, the supporting work
          next to it, then who I am. Work before biography. -->
-    <button class="navlink navlink--study" data-goto="study">Intentional YouTube</button>
+    <button class="navlink navlink--study" data-goto="study">Otso – Intentional Videos</button>
+    <!-- The 30-app challenge (hero with the photo + the grid) lives on its own
+         page now; the Otso case study is the landing page. -->
+    <button class="navlink navlink--challenge" data-goto="challenge">30AppsBySep30 Challenge</button>
     <button class="navlink" id="workBtn">Other projects</button>
     <button class="navlink" id="aboutBtn">About Me</button>
     <!-- Stays hidden until the store reports a working Firebase connection, so
@@ -72,7 +75,7 @@
 
 <p class="sr-only" role="status" aria-live="polite" id="liveRegion"></p>
 
-<!-- ══ LANDING PAGE ═══════════════════════════════════════════════════
+<!-- ══ 30-APP CHALLENGE PAGE (was the landing page; internal view name "home")
      Placeholder copy is marked with .ph-text and listed in the handover
      notes — swap it for the wording in the Figma file. -->
 <main id="home" class="home">
@@ -135,7 +138,7 @@
         <span class="kicker__tag kicker__tag--case">Case study</span>
       </p>
 
-      <h1 class="heading heading--title">Intentional YouTube UX Design&nbsp;Process</h1>
+      <h1 class="heading heading--title">Otso – Intentional Videos: UX Design&nbsp;Process</h1>
 
       <p class="body body--lead">
         Because people struggle with social media, I decided to do a Chrome Extension.
@@ -800,6 +803,6 @@
 <script src="apps.js?v=3"></script>
 <script src="firebase-config.js?v=2"></script>
 <script src="store.js?v=2"></script>
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

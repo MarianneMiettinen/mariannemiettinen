@@ -52,6 +52,10 @@
 
   function setView(name) {
     document.body.setAttribute('data-view', name);
+    // #challenge in the address bar, so the challenge page can be linked to.
+    if (window.history && history.replaceState) {
+      history.replaceState(null, '', name === 'home' ? '#challenge' : location.pathname + location.search);
+    }
     homeEl.hidden  = name !== 'home';
     stageEl.hidden = name !== 'study';
 
@@ -162,6 +166,7 @@
       setView('study');
       return;
     }
+    // 'challenge' = the 30-app challenge page (internally the "home" view).
     setView('home');
   });
 
@@ -1832,5 +1837,9 @@
 
   buildGame();
   render();
-  setView('home');
+  // Landing page = the Otso case study; #challenge opens the 30-app page.
+  setView(location.hash === '#challenge' ? 'home' : 'study');
+  window.addEventListener('hashchange', function () {
+    setView(location.hash === '#challenge' ? 'home' : 'study');
+  });
 })();

@@ -130,6 +130,7 @@ button { font: inherit; color: inherit; background: none; border: 0; }
 body[data-view="home"]  .tracker         { display: none; }
 body[data-view="home"]  .back            { display: none; }
 body[data-view="study"] .navlink--study  { display: none; }
+body[data-view="home"]  .navlink--challenge { display: none; }
 /* The step tracker belongs to the walkthrough, so it goes away while the
    About page is up even if the walkthrough is what is underneath. */
 body.about-open .tracker { display: none; }
