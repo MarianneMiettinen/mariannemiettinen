@@ -1,41 +1,33 @@
 /* ═══════════════════════════════════════════════════════════════════════
-   Intentional YouTube — interactive case study
+   Marianne Miettinen — portfolio
    Plain ES5-compatible JS. No modules, so it works over file:// too.
+
+   This file: the two views (the portfolio landing page ↔ the 30-app
+   challenge page), About Me, Other projects, the mobile menu, the
+   challenge grid and sign-in. The case studies on the landing page —
+   tabs, slides, the study bar, compare sliders, lightbox, the check-in
+   game — live in portfolio.js (Nov 2026 redesign; the old step-by-step
+   walkthrough it replaced is in git history).
    ═══════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
 
-  var TOTAL = 7;
-
-  /* Which step holds the Double Diamond. It is the one screen with sub-steps,
-     so several places need to know about it. Kept as a constant because it has
-     already moved once — it was step 3, it is now step 6 — and three separate
-     hardcoded 2s had to be found and changed by hand when it did. */
-  var DIAMOND = 5;
-
-  var screens     = [].slice.call(document.querySelectorAll('.screen'));
-  var stepsWrap   = document.getElementById('trackerSteps');
-  var countEl     = document.getElementById('trackerCount');
-  var progressFil = document.getElementById('progressFill');
-  var live        = document.getElementById('liveRegion');
-  var backBtn     = document.getElementById('backBtn');
-  var outro       = document.getElementById('outro');
-
-  var current     = 0;
-  var maxReached  = 0;
-  var stage       = 0;   // double-diamond stage, 0..4
+  var live = document.getElementById('liveRegion');
 
   var calm = window.matchMedia
     ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
     : false;
 
   /* ──────────────────────────────────────────────── Views ─────────
-     Two top-level views share the page: the landing page and the
-     Intentional YouTube case study. Both are <main>, so the inactive one
-     carries the `hidden` attribute rather than only being display:none. */
+     Two top-level views share the page: the portfolio landing page
+     (view "study", <main id="stage">) and the 30-app challenge page
+     (view "home", <main id="home">, address #challenge). Both are <main>,
+     so the inactive one carries the `hidden` attribute rather than only
+     being display:none. */
 
   var homeEl  = document.getElementById('home');
   var stageEl = document.getElementById('stage');
+  var currentView = null;
 
   /* Looks the elements up each time rather than closing over variables that are
      declared further down this file — this runs during start-up, before those
@@ -43,117 +35,43 @@
   function closeOverlays() {
     var ab = document.getElementById('about');
     var wk = document.getElementById('work');
-    var ou = document.getElementById('outro');
     if (ab && !ab.hidden) ab.hidden = true;
     if (wk && !wk.hidden) wk.hidden = true;
     if (ab || wk) document.body.classList.remove('about-open');
-    if (ou && !ou.hidden) ou.hidden = true;
   }
 
   function setView(name) {
+    var changed = name !== currentView;
+    currentView = name;
     document.body.setAttribute('data-view', name);
-    // #challenge in the address bar, so the challenge page can be linked to.
-    if (window.history && history.replaceState) {
-      history.replaceState(null, '', name === 'home' ? '#challenge' : location.pathname + location.search);
-    }
     homeEl.hidden  = name !== 'home';
     stageEl.hidden = name !== 'study';
 
-    /* The About page and the outro are full-screen layers that sit above both
-       <main>s, so swapping which main is hidden does nothing on its own — the
-       overlay just keeps covering the page and the nav looks broken. Closing
-       them here means every route into a view leaves the same clean state,
-       rather than each caller having to remember. */
+    // #challenge in the address bar, so the challenge page can be linked to.
+    // Other hashes (#castifai, …) belong to the landing page and are kept.
+    if (window.history && history.replaceState) {
+      if (name === 'home') history.replaceState(null, '', '#challenge');
+      else if (location.hash === '#challenge') history.replaceState(null, '', location.pathname + location.search);
+    }
+
+    /* The About page and Other projects are full-screen layers that sit above
+       both <main>s, so swapping which main is hidden does nothing on its own.
+       Closing them here means every route into a view leaves the same clean
+       state, rather than each caller having to remember. */
     closeOverlays();
 
-    window.scrollTo(0, 0);
+    if (changed) window.scrollTo(0, 0);
+    live.textContent = name === 'study' ? 'Portfolio: case studies.' : '30 apps by Sep 30 challenge.';
 
-    if (name === 'study') {
-      // The mockups could not be measured while the stage was hidden.
-      fitMocks();
-      live.textContent = 'Intentional YouTube case study. Step ' +
-        (current + 1) + ' of ' + TOTAL + '.';
-    } else {
-      live.textContent = 'Portfolio home.';
-    }
+    // portfolio.js listens: it switches slide snapping on/off with the view.
+    var ev;
+    try { ev = new CustomEvent('pf:view', { detail: name }); }
+    catch (err) { ev = document.createEvent('CustomEvent'); ev.initCustomEvent('pf:view', false, false, name); }
+    document.dispatchEvent(ev);
   }
 
-  /* ───────────────────────────────────────────────── Navigation ─── */
-
-  function render() {
-    screens.forEach(function (s, i) {
-      var on = i === current;
-      s.hidden = !on;
-      s.classList.remove('is-live');
-      if (on) {
-        void s.offsetWidth;          // restart the entrance animation
-        s.classList.add('is-live');
-      }
-    });
-
-    // Progress: the diamond screen also counts its four stages.
-    var p = current === DIAMOND
-      ? (DIAMOND + stage / 4) / (TOTAL - 1)
-      : current / (TOTAL - 1);
-    progressFil.style.transform = 'scaleX(' + p + ')';
-
-    [].forEach.call(stepsWrap.children, function (li, i) {
-      var b = li.firstChild;
-      var state = i < current ? 'done' : i === current ? 'current' : 'todo';
-      b.setAttribute('data-state', state);
-      b.textContent = state === 'done' ? '✓' : String(i + 1);
-      b.disabled = i > maxReached;
-      b.setAttribute('aria-current', i === current ? 'step' : 'false');
-    });
-
-    var left = TOTAL - 1 - current;
-    countEl.innerHTML = 'Step <b>' + (current + 1) + '</b> of <b>' + TOTAL + '</b>' +
-      (left > 0 ? ' &middot; ' + left + ' to go' : ' &middot; last one');
-
-    backBtn.hidden = current === 0;
-    /* One button, relocated into whichever step is showing, so it sits under
-       that step's copy instead of floating in the viewport corner. Moving it
-       beats one button per screen: the click handler and hidden state stay in
-       a single place. */
-    if (!backBtn.hidden) {
-      var textCol = screens[current].querySelector('.col--text');
-      if (textCol && backBtn.parentNode !== textCol) textCol.appendChild(backBtn);
-    }
-    live.textContent = 'Step ' + (current + 1) + ' of ' + TOTAL + ': ' +
-      screens[current].getAttribute('aria-label') + '. ' +
-      (left > 0 ? left + ' steps remaining.' : 'Final step.');
-
-    fitMocks();
-  }
-
-  function goTo(n) {
-    current = Math.max(0, Math.min(TOTAL - 1, n));
-    maxReached = Math.max(maxReached, current);
-    render();
-    // The game is the one screen where the payoff (an emoji bouncing into
-    // a slot) happens below the fold, so centre it instead of jumping to top.
-    if (current === TOTAL - 1 && gameEl) {
-      gameEl.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
-    } else {
-      window.scrollTo(0, 0);
-    }
-  }
-
-  function advance() { goTo(current + 1); }
-
-  function back() {
-    if (current === DIAMOND && stage > 0) { setStage(stage - 1); return; }
-    if (current === DIAMOND) stage = 0;
-    goTo(current - 1);
-  }
-
-  // Any element carrying data-advance moves the story forward.
-  document.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-advance]');
-    if (t) advance();
-  });
-
-  // data-goto switches between the landing page, the case study and About.
+  /* data-goto: "study" = the landing page, "challenge" = the 30-app page,
+     "about" = About Me. data-target="case-studies" also scrolls to the case studies. */
   document.addEventListener('click', function (e) {
     var t = e.target.closest('[data-goto]');
     if (!t) return;
@@ -161,363 +79,27 @@
 
     if (to === 'about') { openAbout(); return; }
     if (to === 'study') {
-      // Coming back after finishing means starting the story over.
-      if (!outro.hidden) { outro.hidden = true; resetStory(); }
+      var was = currentView;
       setView('study');
+      var target = t.getAttribute('data-target');
+      var el = target && document.getElementById(target);
+      if (el) {
+        var bar = document.querySelector('.topbar');
+        var y = el.getBoundingClientRect().top + window.pageYOffset - (bar ? bar.offsetHeight : 62) - 12;
+        window.scrollTo({ top: y, behavior: (was === 'study' && !calm) ? 'smooth' : 'auto' });
+      } else if (was === 'study') {
+        window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
+      }
       return;
     }
     // 'challenge' = the 30-app challenge page (internally the "home" view).
     setView('home');
   });
 
-  backBtn.addEventListener('click', back);
-
-  // Build the tracker
-  for (var i = 0; i < TOTAL; i++) {
-    var li = document.createElement('li');
-    var b  = document.createElement('button');
-    b.type = 'button';
-    b.setAttribute('aria-label',
-      'Step ' + (i + 1) + ' of ' + TOTAL + ': ' + screens[i].dataset.title);
-    b.title = screens[i].dataset.title;
-    (function (n) { b.addEventListener('click', function () { goTo(n); }); })(i);
-    li.appendChild(b);
-    stepsWrap.appendChild(li);
-  }
-
-  // Arrow keys, for people who'd rather not hunt for the hotspot.
-  document.addEventListener('keydown', function (e) {
-    /* `document` itself can be the target, and it has no .matches — calling it
-       blind throws and takes arrow-key navigation down with it. */
-    if (e.target && e.target.matches && e.target.matches('input, textarea')) return;
-    if (!document.getElementById('about').hidden) return;   // dialog owns the keys
-    if (e.key === 'ArrowRight' && current < maxReached) goTo(current + 1);
-    if (e.key === 'ArrowLeft') back();
-  });
-
-  /* ──────────────────────────────────────── Scale the mockups ─── */
-  /* Each mock is authored at a fixed 640x400 and scaled to whatever
-     the laptop screen ends up being. One transform, no reflow.      */
-
-  var mocks = [].slice.call(document.querySelectorAll('[data-mock]'));
-
-  function fitMocks() {
-    mocks.forEach(function (m) {
-      var box = m.parentNode;                       // .laptop__viewport
-      var w = box.clientWidth, h = box.clientHeight;
-      if (!w || !h) return;
-      var s = Math.min(w / 640, h / 400);
-      var x = (w - 640 * s) / 2;
-      var y = (h - 400 * s) / 2;
-      m.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + s + ')';
-      // Lets .m-hot::before undo the scale, so touch targets stay >=46px.
-      m.style.setProperty('--inv', 1 / s);
-    });
-  }
-
-  if (window.ResizeObserver) {
-    var ro = new ResizeObserver(fitMocks);
-    mocks.forEach(function (m) { ro.observe(m.parentNode); });
-  } else {
-    window.addEventListener('resize', fitMocks);
-  }
-  window.addEventListener('load', fitMocks);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitMocks);
-
-  /* ─────────────────────────────────────────── Double Diamond ─── */
-
-  var STAGES = ['Discover', 'Define', 'Develop', 'Deliver'];
-  var TRIS = [
-    '0,100 150,0 150,200',
-    '150,0 300,100 150,200',
-    '300,100 450,0 450,200',
-    '450,0 600,100 450,200'
-  ];
-  var LABEL_X = [75, 217, 383, 517];
-
-  /* What each phase of the Double Diamond does. */
-  /* Index = the stage currently highlighted on the diagram, so entry 0 describes
-     Discover while Discover is the orange one. The old array began with a
-     "click Discover" prompt, which pushed every description one place along —
-     Define lit up while the text still described Discover. The last entry is
-     the state after all four have been walked through. */
-  var DIAMOND_TEXT = [
-    '<b>Discover</b> — gather information and brainstorm design directions.',
-    '<b>Define</b> — narrow down ideas and clarify the user need.',
-    '<b>Develop</b> — brainstorm ideas and build multiple prototypes.',
-    '<b>Deliver</b> — narrow down on final features and final prototype by user testing and iterating.',
-    'All four stages, walked through — each one widening or narrowing on purpose.'
-  ];
-
-  var svg     = document.getElementById('diamond');
-  var ddText  = document.getElementById('diamondText');
-  var ddShot  = document.getElementById('interviewShot');
-  var ddNote  = document.getElementById('discoverNote');
-  var ddCta   = document.getElementById('diamondCta');
-  var NS      = 'http://www.w3.org/2000/svg';
-
-  var stageEls = TRIS.map(function (pts, i) {
-    var g = document.createElementNS(NS, 'g');
-    g.setAttribute('class', 'dd__stage');
-
-    var tri = document.createElementNS(NS, 'polygon');
-    tri.setAttribute('points', pts);
-    tri.setAttribute('class', 'dd__tri');
-    g.appendChild(tri);
-
-    var num = document.createElementNS(NS, 'text');
-    num.setAttribute('x', LABEL_X[i]); num.setAttribute('y', 103);
-    num.setAttribute('text-anchor', 'middle');
-    num.setAttribute('dominant-baseline', 'middle');
-    num.setAttribute('class', 'dd__num');
-    num.textContent = i + 1;
-    g.appendChild(num);
-
-    var lab = document.createElementNS(NS, 'text');
-    lab.setAttribute('x', LABEL_X[i]); lab.setAttribute('y', 232);
-    lab.setAttribute('text-anchor', 'middle');
-    lab.setAttribute('class', 'dd__label');
-    lab.textContent = STAGES[i];
-    g.appendChild(lab);
-
-    var mark = document.createElementNS(NS, 'text');
-    mark.setAttribute('x', LABEL_X[i]); mark.setAttribute('y', 173);
-    mark.setAttribute('text-anchor', 'middle');
-    mark.setAttribute('class', 'dd__mark');
-    g.appendChild(mark);
-
-    g.addEventListener('click', function () { if (i === stage) setStage(stage + 1); });
-    svg.appendChild(g);
-    return { g: g, mark: mark };
-  });
-
-  // A keyboard path that does not depend on clicking SVG shapes.
-  var ddKeys = document.createElement('div');
-  ddKeys.className = 'sr-only';
-  STAGES.forEach(function (name, i) {
-    var b = document.createElement('button');
-    b.type = 'button';
-    b.textContent = 'Open stage ' + (i + 1) + ': ' + name;
-    b.addEventListener('click', function () { if (i === stage) setStage(stage + 1); });
-    ddKeys.appendChild(b);
-  });
-  svg.parentNode.insertBefore(ddKeys, svg.nextSibling);
-
-  function setStage(n) {
-    stage = Math.max(0, Math.min(4, n));
-    stageEls.forEach(function (o, i) {
-      var state = i < stage ? 'done' : i === stage ? 'next' : 'idle';
-      o.g.setAttribute('class', 'dd__stage dd__stage--' + state);
-      o.mark.textContent = state === 'done' ? '✓' : state === 'next' ? 'tap' : '';
-    });
-    ddText.innerHTML = DIAMOND_TEXT[stage];
-    /* Stage 0 is Discover now. The opening research quote and the interview
-       photo are both Discover's evidence, so they appear with it and nowhere
-       else — Define, Develop and Deliver each show their line alone. */
-    ddShot.hidden = stage !== 0;
-    if (ddNote) ddNote.hidden = stage !== 0;
-    ddCta.hidden  = stage !== 4;
-    [].forEach.call(ddKeys.children, function (b, i) { b.disabled = i !== stage; });
-
-    var p = (DIAMOND + stage / 4) / (TOTAL - 1);
-    if (current === DIAMOND) progressFil.style.transform = 'scaleX(' + p + ')';
-  }
-
-  setStage(0);
-
-  /* ──────────────────────────────────────────────── Emoji game ─── */
-
-  /* Four hard feelings and four good ones, alternating.
-     NOTE: the extension itself only offers difficult emotions, so these are no
-     longer all "real options from the extension" — the copy on this screen was
-     changed to match. Do not put that claim back without adding the positive
-     options to the product first. */
-  var IDEAS = [
-    { e: '😟', label: 'Anxious' },
-    { e: '🤩', label: 'Excited' },
-    { e: '😑', label: 'Bored' },
-    { e: '😌', label: 'Calm' },
-    { e: '🤔', label: 'Procrastinating' },
-    { e: '🧐', label: 'Curious' },
-    { e: '😴', label: 'Tired' },
-    { e: '😊', label: 'Happy' }
-  ];
-  var SPOTS = [[10,20],[31,36],[55,14],[78,30],[19,74],[44,84],[68,64],[88,78]];
-
-  var gameEl  = document.getElementById('game');
-  var sky     = document.getElementById('sky');
-  var holes   = document.getElementById('holes');
-  var gameWin = document.getElementById('gameWin');
-  var gameTxt = document.getElementById('gameText');
-  var landed  = 0;
-  var busy    = false;
-
-  function buildGame() {
-    /* A mid-flight orb lives on <body>, not in the sky, so clearing the sky
-       alone would leave it stranded on screen after a restart. */
-    [].forEach.call(document.querySelectorAll('.orb'), function (o) { o.remove(); });
-
-    sky.innerHTML = '';
-    holes.innerHTML = '';
-    gameWin.hidden = true;
-    landed = 0;
-    busy = false;
-
-    IDEAS.forEach(function (item, i) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'orb';
-      b.textContent = item.e;
-      b.setAttribute('aria-label', 'Catch "' + item.label + '"');
-      b.style.left  = SPOTS[i][0] + '%';
-      b.style.top   = SPOTS[i][1] + '%';
-      b.style.setProperty('--dur',   (2.4 + i * 0.35) + 's');
-      b.style.setProperty('--delay', (i * 0.18) + 's');
-      b.addEventListener('click', function () { land(b, item); });
-      sky.appendChild(b);
-
-      var slot = document.createElement('div');
-      slot.className = 'slot';
-      var h = document.createElement('div');
-      h.className = 'hole';
-      var lab = document.createElement('span');
-      lab.className = 'slot__lab';
-      slot.appendChild(h);
-      slot.appendChild(lab);
-      holes.appendChild(slot);
-    });
-  }
-
-  /* A real reflection off the window edges, the way a pinball behaves: travel
-     in a straight line until a wall is hit, invert that axis, repeat. Returns
-     the bounce points in viewport coordinates.
-
-     `seed` is the number already landed, so each flight leaves at a different
-     angle and no two look alike — but it stays deterministic rather than
-     random, which means a flight can be reproduced when debugging. */
-  function bouncePath(cx, cy, seed, bounces) {
-    var pad = 34;                                  // keep the orb fully on-screen
-    var maxX = window.innerWidth  - pad, minX = pad;
-    var maxY = window.innerHeight - pad, minY = pad;
-
-    // Launch upward at a varying angle, alternating left/right.
-    var deg = -(38 + (seed * 29) % 44);
-    var rad = deg * Math.PI / 180;
-    var vx  = Math.cos(rad) * (seed % 2 === 0 ? 1 : -1);
-    var vy  = Math.sin(rad);
-
-    var x = cx, y = cy, pts = [];
-    for (var i = 0; i < bounces; i++) {
-      // Distance along the current heading to each wall; the nearer one wins.
-      var tx = vx > 0 ? (maxX - x) / vx : (minX - x) / vx;
-      var ty = vy > 0 ? (maxY - y) / vy : (minY - y) / vy;
-      if (!isFinite(tx) || tx <= 0) tx = Infinity;
-      if (!isFinite(ty) || ty <= 0) ty = Infinity;
-      var t = Math.min(tx, ty);
-      if (!isFinite(t)) break;
-
-      x += vx * t; y += vy * t;
-      pts.push([x, y]);
-      if (tx < ty) vx = -vx; else vy = -vy;         // reflect off that wall
-    }
-    return pts;
-  }
-
-  /* Click → the emoji ricochets off the real window edges a few times, then
-     drops into the next free slot. Animated with the Web Animations API so the
-     whole flight is one composited transform. */
-  function land(orb, item) {
-    if (busy || orb.classList.contains('is-flying')) return;
-    busy = true;
-    orb.classList.add('is-flying');
-
-    var slot = holes.children[landed];
-    var hole = slot.firstChild;
-
-    var o  = orb.getBoundingClientRect();
-    var r  = o.width / 2;
-    var cx = o.left + r, cy = o.top + r;
-
-    /* Move the orb onto <body> and pin it. Inside .game__sky it is boxed in by
-       its ancestors, so it could only ever bounce within that panel; on the
-       body, with position:fixed, the whole viewport is the table. Body has no
-       transform, so `fixed` really is viewport-relative here. */
-    orb.classList.add('is-loose');
-    orb.style.left   = o.left + 'px';
-    orb.style.top    = o.top + 'px';
-    orb.style.width  = o.width + 'px';
-    orb.style.height = o.height + 'px';
-    document.body.appendChild(orb);
-
-    var path = bouncePath(cx, cy, landed, calm ? 1 : 5);
-    var h = hole.getBoundingClientRect();
-    path.push([h.left + h.width / 2, h.top + h.height / 2]);   // into the slot
-
-    var frames = [{ transform: 'translate(0px,0px) scale(1)', easing: 'linear' }];
-    path.forEach(function (p, i) {
-      var last = i === path.length - 1;
-      frames.push({
-        transform: 'translate(' + (p[0] - cx) + 'px,' + (p[1] - cy) + 'px) scale(' +
-                   (last ? 0.8 : 1.05) + ')',
-        /* Linear between bounces: a ball does not slow down in mid-air, and
-           easing each segment made it look like it was being dragged. Only the
-           final drop into the slot decelerates. */
-        easing: last ? 'cubic-bezier(.45,0,.9,.75)' : 'linear',
-        offset: (i + 1) / path.length
-      });
-    });
-
-    var ms = calm ? 200 : 1150;
-    var flight = calm
-      ? orb.animate([frames[0], frames[frames.length - 1]], { duration: ms, fill: 'forwards' })
-      : orb.animate(frames, { duration: ms, fill: 'forwards' });
-
-    var settled = false;
-    function settle() {
-      if (settled) return;          // onfinish and the fallback must not both run
-      settled = true;
-
-      orb.remove();
-
-      slot.classList.add('is-filled');
-      hole.classList.add('is-filled', 'is-hit');
-      var s = document.createElement('span');
-      s.textContent = item.e;
-      hole.appendChild(s);
-      slot.lastChild.textContent = item.label;
-
-      landed++;
-      busy = false;
-      live.textContent = landed + ' of 8 named: ' + item.label + '.';
-
-      if (landed === IDEAS.length) {
-        gameTxt.textContent =
-          'That is the whole check-in. One tap, a name for the feeling — and in testing, ' +
-          'people stopped skipping it.';
-        setTimeout(function () {
-          gameWin.hidden = false;
-          setTimeout(finish, 1200);
-        }, 500);
-      }
-    }
-
-    flight.onfinish = settle;
-    // Safety net: if the animation never reports finishing, `busy` would
-    // stay true and the game would lock for good. Land it anyway.
-    setTimeout(settle, ms + 600);
-  }
-
-  function finish() {
-    outro.hidden = false;
-    backBtn.hidden = true;
-    progressFil.style.transform = 'scaleX(1)';
-    var first = outro.querySelector('a, button');
-    if (first) first.focus();
-  }
 
   /* ─────────────────────────────────────────────────────── About Me ───
      A full page, not a dialog — no focus trap or scroll lock needed.
-     It just replaces the view, the same way the outro does. */
+     It just replaces the view. */
 
   var about      = document.getElementById('about');
   var aboutBtn   = document.getElementById('aboutBtn');
@@ -628,23 +210,6 @@
     if (e.key === 'Escape' && !work.hidden) closeWork();
   });
 
-  /* Put the case study back to its opening state. Used by "Start over" and
-     by re-entering the study from the nav after finishing it. */
-  function resetStory() {
-    stage = 0;
-    setStage(0);
-    buildGame();
-    gameTxt.textContent =
-      'Good feelings and hard ones. Click each one to catch it — that single tap is ' +
-      'the entire check-in.';
-    maxReached = 0;
-    goTo(0);
-  }
-
-  document.getElementById('restart').addEventListener('click', function () {
-    outro.hidden = true;
-    resetStory();
-  });
 
   /* ─────────────────────────────────────────────── Hero hotspot ─────
      "Go to challenge" is painted into the hero artwork, so the real control
@@ -1835,11 +1400,10 @@
 
   renderGrid();
 
-  buildGame();
-  render();
-  // Landing page = the Otso case study; #challenge opens the 30-app page.
+  // Landing page = the portfolio; #challenge opens the 30-app page.
   setView(location.hash === '#challenge' ? 'home' : 'study');
   window.addEventListener('hashchange', function () {
-    setView(location.hash === '#challenge' ? 'home' : 'study');
+    if (location.hash === '#challenge') setView('home');
+    else if (currentView === 'home') setView('study');
   });
 })();

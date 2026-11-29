@@ -3,21 +3,32 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Otso – Intentional Videos: UX case study — Marianne Miettinen</title>
-<meta name="description" content="An interactive UX case study: how market research turned Intentional YouTube from a productivity nag into a shipped Chrome extension.">
+<title>Marianne Miettinen — UX / Product Designer</title>
+<meta name="description" content="Portfolio of Marianne Miettinen, UX / product designer in Espoo, Finland. Case studies: Otso – Intentional Videos (research to a shipped Chrome extension), youth workshop research, and Castifai usability testing.">
+<!-- What a shared link shows (LinkedIn, WhatsApp, Slack…). Apps cache this:
+     LinkedIn's Post Inspector refreshes it after a change. -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mariannemiettinen.com/">
+<meta property="og:title" content="Marianne Miettinen — UX / Product Designer">
+<meta property="og:description" content="Case studies: Otso – Intentional Videos (research to a shipped Chrome extension), youth workshop research, and Castifai usability testing.">
+<meta property="og:image" content="https://mariannemiettinen.com/images/share-card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&family=Inter:wght@300..800&display=swap" rel="stylesheet">
 <!-- The ?v= is a cache-buster, not a real file name — the server ignores it.
      Without it browsers keep serving the copy they downloaded last time, which
      is why a deployed change could sit live and invisible for days. Bump the
-     number in ALL FOUR places below whenever styles.css or the scripts change,
+     number on a file's line below whenever that file changes,
      and every visitor picks up the new files on their next load. -->
-<link rel="stylesheet" href="styles.css?v=3">
+<link rel="stylesheet" href="styles.css?v=4">
+<!-- The landing page's design (Otso colours). Scoped, so the 30-app
+     challenge page keeps the dark design from styles.css. -->
+<link rel="stylesheet" href="portfolio.css?v=1">
 </head>
 <body>
-
-<div class="progress" role="presentation"><div class="progress__fill" id="progressFill"></div></div>
 
 <!-- ── Top bar: title · tracker · about ────────────────────────────────── -->
 <header class="topbar">
@@ -25,10 +36,6 @@
     Marianne&nbsp;Miettinen <span>Portfolio</span>
   </button>
 
-  <nav class="tracker" aria-label="Story progress">
-    <ol class="tracker__steps" id="trackerSteps"></ol>
-    <p class="tracker__count" id="trackerCount"></p>
-  </nav>
 
   <!-- Below 720px the four links cannot fit beside the title, so they collapse
        behind this. Hidden on wider screens, where the nav sits inline. -->
@@ -38,9 +45,9 @@
   </button>
 
   <nav class="topnav" id="topnav">
-    <!-- Order is deliberate: the flagship case study first, the supporting work
-         next to it, then who I am. Work before biography. -->
-    <button class="navlink navlink--study" data-goto="study">Otso – Intentional Videos</button>
+    <!-- Order is deliberate: the case studies first, then the challenge and
+         the supporting work, then who I am. Work before biography. -->
+    <button class="navlink navlink--study" data-goto="study" data-target="case-studies">Case studies</button>
     <!-- The 30-app challenge (hero with the photo + the grid) lives on its own
          page now; the Otso case study is the landing page. -->
     <button class="navlink navlink--challenge" data-goto="challenge">30AppsBySep30 Challenge</button>
@@ -128,427 +135,697 @@
 
 </main>
 
-<main id="stage">
+<main id="stage" class="pf">
 
-<!-- ══ 0 · OVERVIEW ══════════════════════════════════════════════════ -->
-<section class="screen" data-screen="0" aria-label="Overview" data-title="Overview">
-  <div class="layout">
-    <div class="col col--text">
-      <p class="kicker">
-        <span class="kicker__tag kicker__tag--case">Case study</span>
+<!-- The slim bar under the top bar while you read a case study: which study,
+     which chapter, a progress line, previous / next. Filled by portfolio.js. -->
+<div class="pf-studybar" id="pfStudybar" aria-hidden="true">
+  <div class="pf-studybar__inner">
+    <div class="pf-studybar__tabs" role="group" aria-label="Case studies"></div>
+    <div class="pf-studybar__progress">
+      <p class="pf-studybar__label">
+        <span class="pf-studybar__study" id="pfSbStudy"></span>
+        <span class="pf-studybar__count" id="pfSbCount">Overview</span>
+        <b id="pfSbTitle"></b>
       </p>
-
-      <h1 class="heading heading--title">Otso – Intentional Videos: UX Design&nbsp;Process</h1>
-
-      <p class="body body--lead">
-        Because people struggle with social media, I decided to do a Chrome Extension.
-        I chose YouTube because I use it myself. I did market research because I wanted
-        it to be evidence-based.
-      </p>
-
-      <button class="cta" data-advance>Start the walkthrough &rarr;</button>
+      <ol class="pf-studybar__segs" id="pfSbSegs" aria-label="Chapters"></ol>
     </div>
-
-    <div class="col col--visual">
-      <figure class="photo">
-        <img src="images/hook.png" alt="Illustration: four people at night, anxious, surrounded by phones and laptops playing YouTube. Thought bubbles read 'why am I doing this?' and 'just one more video'." width="880" height="345" decoding="async" fetchpriority="high">
-        <span class="photo__fade" aria-hidden="true"></span>
-      </figure>
+    <div class="pf-studybar__nav">
+      <button type="button" class="pf-iconbtn" id="pfSbPrev" aria-label="Previous chapter">&uarr;</button>
+      <button type="button" class="pf-iconbtn" id="pfSbNext" aria-label="Next chapter">&darr;</button>
     </div>
-  </div>
-</section>
-
-<!-- ══ 1 · DECISION 1 ════════════════════════════════════════════════ -->
-<section class="screen" data-screen="1" aria-label="Decision 1 of 3" data-title="Decision 1" hidden>
-  <div class="layout">
-    <div class="col col--text">
-      <p class="kicker">
-        <span class="kicker__tag">Decision 1 of 3</span>
-      </p>
-
-      <h2 class="heading">I let people choose entertainment, instead of learning content&nbsp;only.</h2>
-
-      <p class="body">
-        Because I conducted interviews of 4 people, I learned that many like to use
-        YouTube for entertainment — and it is ok.
-      </p>
-    </div>
-
-    <div class="col col--visual">
-      <div class="laptop">
-        <div class="laptop__lid">
-          <div class="laptop__screen">
-            <div class="laptop__chrome" aria-hidden="true">
-              <i class="dot dot--r"></i><i class="dot dot--y"></i><i class="dot dot--g"></i>
-              <span class="urlbar">youtube.com</span>
-            </div>
-            <div class="laptop__viewport">
-              <div class="mock mock--center" data-mock>
-
-                <p class="m-title m-title--lg">Your goal for watching videos</p>
-                <p class="m-banner">This is private and only for your own mind.</p>
-                <p class="m-sub">What do you want from YouTube right now?</p>
-
-                <div class="m-example">
-                  <p><b>Example:</b></p>
-                  <p class="m-example__li">&bull; Mr. Bean goes swimming</p>
-                </div>
-
-                <button class="m-input m-hot" data-advance aria-label="Someone typed: Mr. Bean goes swimming. Continue.">
-                  <span class="m-input__txt">mr. bean goes swimming</span>
-                  <span class="m-mic" aria-hidden="true">&#127908;</span>
-                </button>
-
-                <div class="m-actions">
-                  <span class="m-btn m-btn--ghost">Back</span>
-                  <button class="m-btn m-btn--go m-btn--wide m-go" data-advance>
-                    Continue
-                    <span class="m-go__ring" aria-hidden="true"></span>
-                  </button>
-                </div>
-
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="laptop__base" aria-hidden="true"></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ══ 2 · DECISION 2 ════════════════════════════════════════════════ -->
-<section class="screen" data-screen="2" aria-label="Decision 2 of 3" data-title="Decision 2" hidden>
-  <div class="layout">
-    <div class="col col--text">
-      <p class="kicker">
-        <span class="kicker__tag">Decision 2 of 3</span>
-      </p>
-
-      <h2 class="heading">I cut the initial design of long journaling down to taps plus a few&nbsp;words.</h2>
-
-      <p class="body">
-        Because I conducted early user tests, where both participants said that
-        journaling was too much.
-      </p>
-    </div>
-
-    <div class="col col--visual">
-      <div class="laptop">
-        <div class="laptop__lid">
-          <div class="laptop__screen">
-            <div class="laptop__chrome" aria-hidden="true">
-              <i class="dot dot--r"></i><i class="dot dot--y"></i><i class="dot dot--g"></i>
-              <span class="urlbar">youtube.com</span>
-            </div>
-            <div class="laptop__viewport">
-              <div class="mock" data-mock>
-
-                <p class="m-title m-title--lg m-c">How are you feeling right now?</p>
-                <p class="m-sub m-sub--quiet">Naming your emotions helps you watch with understanding, and not avoid.</p>
-                <p class="m-tiny">This is private and only for your mind.</p>
-
-                <div class="m-field">mr. bean goes swimming</div>
-
-                <p class="m-tiny m-tiny--label">Select what resonates right now:</p>
-
-                <div class="m-chips">
-                  <span class="m-chip">&#128564; Tired</span>
-                  <span class="m-chip">&#128533; Hurt</span>
-                  <button class="m-chip m-chip--sel m-hot" data-advance aria-label="Select the emotion: insecure, and continue">
-                    &#128560; Insecure
-                  </button>
-                  <span class="m-chip">&#128561; Scared</span>
-                  <span class="m-chip">&#128543; Anxious</span>
-                  <span class="m-chip">&#128545; Angry</span>
-                  <span class="m-chip">&#128533; Lonely</span>
-                  <span class="m-chip">&#128548; Annoyed</span>
-                  <span class="m-chip">&#128546; Sad</span>
-                  <span class="m-chip">&#128529; Bored</span>
-                  <span class="m-chip">&#129300; Procrastinating</span>
-                  <span class="m-chip">&#128557; Desperate</span>
-                  <span class="m-chip">&#128584; Avoiding feelings</span>
-                </div>
-
-                <div class="m-field m-field--empty">&#128528; Something else&hellip;</div>
-
-                <div class="m-actions">
-                  <span class="m-btn m-btn--ghost">Back</span>
-                  <button class="m-btn m-btn--go m-btn--wide m-go" data-advance>
-                    Continue
-                    <span class="m-go__ring" aria-hidden="true"></span>
-                  </button>
-                </div>
-
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="laptop__base" aria-hidden="true"></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ══ 3 · THE PRODUCT ═══════════════════════════════════════════════ -->
-<section class="screen" data-screen="3" aria-label="The product" data-title="The product" hidden>
-  <div class="layout">
-    <div class="col col--text">
-      <h2 class="heading">Intentional YouTube does three small&nbsp;things.</h2>
-
-      <p class="body">
-        You set an intention, you check in with how you're feeling, and you decide how
-        long. Then you watch — without the guilt afterwards.
-      </p>
-
-      <p class="body">
-        This is because the interviews and the poll results showed that people need
-        1) support with sticking to their intention, and 2) help with procrastination,
-        which is an emotional problem at its core — feelings of fear and anxiety about
-        work tasks, for example, which are then delayed. Intentional YouTube helps them
-        identify these and understand themselves.
-      </p>
-    </div>
-
-    <div class="col col--visual">
-      <div class="laptop">
-        <div class="laptop__lid">
-          <div class="laptop__screen">
-            <div class="laptop__chrome" aria-hidden="true">
-              <i class="dot dot--r"></i><i class="dot dot--y"></i><i class="dot dot--g"></i>
-              <span class="urlbar">youtube.com</span>
-            </div>
-            <div class="laptop__viewport">
-              <div class="mock" data-mock>
-
-                <p class="m-title">Choose how many minutes you want to spend</p>
-
-                <div class="m-pillrow">
-                  <span class="m-pill">5 min</span>
-                  <span class="m-pill">7 min</span>
-                  <span class="m-pill">10 min</span>
-                  <span class="m-pill">12 min</span>
-                  <span class="m-pill">15 min</span>
-                  <span class="m-pill">20 min</span>
-                  <button class="m-pill m-pill--sel m-hot" data-advance aria-label="Choose 25 minutes and continue">
-                    25 min
-                  </button>
-                </div>
-                <div class="m-pillrow">
-                  <span class="m-pill">30 min</span>
-                  <span class="m-pill m-pill--warn">1 hour</span>
-                  <span class="m-pill m-pill--warn">1.5 hours</span>
-                  <span class="m-pill m-pill--warn">2 hours</span>
-                </div>
-
-                <div class="m-cards">
-                  <div class="m-card">
-                    <p class="m-card__h">Time from your day</p>
-                    <div class="m-pie-wrap">
-                      <div class="m-pie" role="img" aria-label="Pie chart: work 8.1 hours, family 2.5 hours, sports 1.5 hours, videos 0.4 hours"></div>
-                      <ul class="m-legend">
-                        <li><i style="background:#4a90d9"></i>Work <b>8.1h</b></li>
-                        <li><i style="background:#9b7fd4"></i>Family <b>2.5h</b></li>
-                        <li><i style="background:#6fbf73"></i>Sports <b>1.5h</b></li>
-                        <li><i style="background:#e8c33a"></i>Videos <b>0.4h</b></li>
-                      </ul>
-                    </div>
-                  </div>
-                  <div class="m-card">
-                    <p class="m-card__h">Today's timeline</p>
-                    <div class="m-timeline" role="img" aria-label="Timeline showing a 25 minute video session slotted between 10 and 11 PM">
-                      <div class="m-tl__hours"><span>9PM</span><span>10PM</span><span>11PM</span><span>12AM</span></div>
-                      <div class="m-tl__track">
-                        <div class="m-tl__block" style="background:#9b7fd4;flex:5"></div>
-                        <div class="m-tl__block m-tl__block--now" style="background:#e8c33a;flex:1.4">Your video session</div>
-                        <div class="m-tl__block" style="background:#4a90d9;flex:5"></div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <p class="m-banner">You're setting aside <b>25min</b> for this session</p>
-
-                <div class="m-actions">
-                  <span class="m-btn m-btn--ghost">Back</span>
-                  <button class="m-btn m-btn--go m-go" data-advance>
-                    Continue
-                    <span class="m-go__ring" aria-hidden="true"></span>
-                  </button>
-                </div>
-
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="laptop__base" aria-hidden="true"></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ══ 4 · DECISION 3 ════════════════════════════════════════════════ -->
-<section class="screen" data-screen="4" aria-label="Decision 3 of 3" data-title="Decision 3" hidden>
-  <div class="layout">
-    <div class="col col--text">
-      <p class="kicker">
-        <span class="kicker__tag">Decision 3 of 3</span>
-      </p>
-
-      <h2 class="heading">I decided to leave the copy-script feature to&nbsp;v2.0.</h2>
-
-      <p class="body">
-        Because I tried building it, and it turned out to be more time-consuming than
-        expected. I realised I want to stick to my own deadline — so I published without
-        this non-essential feature.
-      </p>
-    </div>
-
-    <div class="col col--visual">
-      <div class="laptop">
-        <div class="laptop__lid">
-          <div class="laptop__screen">
-            <div class="laptop__chrome" aria-hidden="true">
-              <i class="dot dot--r"></i><i class="dot dot--y"></i><i class="dot dot--g"></i>
-              <span class="urlbar">chromewebstore.google.com</span>
-            </div>
-            <div class="laptop__viewport">
-              <div class="mock" data-mock>
-
-                <div class="m-ship__head">
-                  <p class="m-tiny m-tiny--label">v1.0 &middot; live on the Chrome Web Store</p>
-                  <p class="m-title m-title--lg">Intentional YouTube</p>
-                </div>
-
-                <div class="m-ship">
-                  <div class="m-ship__row"><span>Intention setting</span><span class="m-tag m-tag--done">&check; shipped</span></div>
-                  <div class="m-ship__row"><span>Mood check-in</span><span class="m-tag m-tag--done">&check; shipped</span></div>
-                  <div class="m-ship__row"><span>Session timer</span><span class="m-tag m-tag--done">&check; shipped</span></div>
-                  <div class="m-ship__row"><span>Time-from-your-day view</span><span class="m-tag m-tag--done">&check; shipped</span></div>
-                  <button class="m-ship__row m-ship__row--cut m-hot" data-advance aria-label="Copy script, moved to version 2.0 — continue">
-                    <span>Copy script</span>
-                    <span class="m-tag m-tag--next">v2.0</span>
-                  </button>
-                </div>
-
-                <p class="m-banner">Published in July. 4 real users, and counting.</p>
-
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="laptop__base" aria-hidden="true"></div>
-      </div>
-
-      <!-- This mockup is a status list with no Continue inside it, so the way
-           forward goes below the image instead. Every other step uses the green
-           Continue within the laptop. -->
-      <button class="cta cta--below" data-advance>Continue &rarr;</button>
-    </div>
-  </div>
-</section>
-
-<!-- ══ 5 · THE RESEARCH ══════════════════════════════════════════════ -->
-<section class="screen" data-screen="5" aria-label="The process" data-title="The research" hidden>
-  <div class="layout layout--wide">
-    <div class="col col--text">
-      <p class="kicker">
-        <span class="kicker__tag">The process</span>
-      </p>
-
-      <h2 class="heading">Built through the Double&nbsp;Diamond.</h2>
-
-      <!-- Belongs to Discover specifically — it is the research that opened the
-           project — so app.js shows it only while that stage is selected. -->
-      <p class="body" id="discoverNote" hidden>
-        <i>80%</i> of people say they waste too much time on social media. That number is
-        the reason everyone builds a blocker. I didn't trust it, so I ran
-        <i>4 market research interviews and 2 polls (50+ responses)</i> before designing
-        anything. Every decision after this one exists because of what came back.
-      </p>
-
-      <p class="body" id="diamondText">Click <b>Discover</b> to walk through each stage.</p>
-    </div>
-
-    <div class="col col--visual">
-      <svg class="dd" viewBox="0 0 600 250" id="diamond" aria-label="Double Diamond process diagram — four stages you click in order">
-        <text x="150" y="13" text-anchor="middle" class="dd__space">PROBLEM SPACE</text>
-        <text x="450" y="13" text-anchor="middle" class="dd__space">SOLUTION SPACE</text>
-        <line x1="300" y1="22" x2="300" y2="210" class="dd__divider"/>
-        <line x1="0" y1="100" x2="600" y2="100" class="dd__mid"/>
-      </svg>
-
-      <figure class="photo photo--inset" id="interviewShot" hidden>
-        <img src="images/interview.png" alt="Illustration of a user interview: a researcher listening while a participant says 'it's my way to relax, but I often end up feeling bad after'. Sticky notes list insights: too much time, guilt afterwards, want control, hard to stop." width="845" height="245" loading="lazy" decoding="async">
-        <figcaption>User interview — Discover</figcaption>
-      </figure>
-
-      <button class="cta" id="diamondCta" data-advance hidden>See what I decided &rarr;</button>
-    </div>
-  </div>
-</section>
-
-<!-- ══ 6 · THE RESULT ════════════════════════════════════════════════ -->
-<section class="screen" data-screen="6" aria-label="The result" data-title="The result" hidden>
-  <div class="layout layout--wide">
-    <div class="col col--text">
-      <h2 class="heading">I gave them the&nbsp;words.</h2>
-
-      <p class="body">
-        I have studied psychology, so I knew that naming the feeling helps.
-      </p>
-
-      <p class="body" id="gameText">
-        Good feelings and hard ones. Click each one to catch it — that single tap is
-        the entire check-in.
-      </p>
-    </div>
-
-    <div class="col col--visual">
-      <p class="gamebanner">Emoji-game &mdash; you made it to the end of the walkthrough!!</p>
-      <div class="game" id="game">
-        <div class="game__sky" id="sky"></div>
-        <p class="game__label">click to catch</p>
-        <div class="game__holes" id="holes"></div>
-        <div class="game__win" id="gameWin" hidden>
-          <span class="game__check">&#9989;</span>
-          <p>All named.</p>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-</main>
-
-<button class="back" id="backBtn" hidden>&larr; back</button>
-
-<!-- ── Ending ──────────────────────────────────────────────────────────── -->
-<div class="outro" id="outro" hidden>
-  <div class="outro__inner">
-    <p class="chapter">The end &mdash; and the ask</p>
-    <h2 class="outro__h">Every screen had a reason.</h2>
-    <p class="outro__p">
-      Four insights, four decisions, one shipped extension. That's how I work: find out
-      what's actually true first, then cut everything that isn't earning its place.
-    </p>
-
-    <ul class="stats">
-      <li><b>4</b><span>market research interviews</span></li>
-      <li><b>2</b><span>polls, 50+ responses</span></li>
-      <li><b>12</b><span>user tests with 4 people</span></li>
-      <li><b>v1.0</b><span>live since July</span></li>
-    </ul>
-
-    <div class="outro__links">
-      <a class="cta" href="https://chromewebstore.google.com/detail/intentional-youtube/bpbbpkjadppijccljepebklbghihohcc" target="_blank" rel="noopener">Try it on the Chrome Web Store &rarr;</a>
-      <a class="lnk" href="mailto:marianne@mariannemiettinen.com">marianne@mariannemiettinen.com</a>
-      <a class="lnk" href="https://linkedin.com/in/mariannemiettinen" target="_blank" rel="noopener">LinkedIn</a>
-    </div>
-
-    <button class="restart" id="restart">Start over</button>
   </div>
 </div>
+
+<!-- ══ HERO ═══════════════════════════════════════════════════════════
+     From MM's hand-drawn design: "Hi, I'm Marianne Miettinen" on the left,
+     a drawn arrow pointing at the photo on the right. -->
+<section class="pf-hero" aria-labelledby="pfHeroH">
+  <div class="pf-wrap pf-hero__grid">
+    <div class="pf-hero__copy">
+      <p class="pf-status"><span class="pf-status__dot" aria-hidden="true"></span>Open to UX / product design internships and junior roles</p>
+      <h1 class="pf-hero__h1" id="pfHeroH">Hi, I'm <span class="pf-hero__name">Marianne Miettinen</span></h1>
+      <!-- Hand-drawn arrow from the name to the photo. Pure decoration. -->
+      <svg class="pf-hero__arrow" viewBox="0 0 150 110" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M6 22 C 40 4, 78 6, 88 30 C 96 50, 72 62, 64 46 C 56 30, 86 18, 108 40 C 122 54, 130 72, 136 96"/>
+        <path d="M136 96 L 124 84 M136 96 L 141 80"/>
+      </svg>
+      <p class="pf-hero__role">UX / Product Designer · Espoo, Finland</p>
+      <p class="pf-hero__lead">
+        I design research-informed products that help people spend their time with
+        intention — from interviews and surveys to a shipped Chrome extension.
+      </p>
+      <div class="pf-hero__actions">
+        <a class="pf-btn pf-btn--primary" href="#case-studies" data-scroll="case-studies">See my case studies <span aria-hidden="true">&darr;</span></a>
+        <a class="pf-btn pf-btn--ghost" href="https://linkedin.com/in/mariannemiettinen" target="_blank" rel="noopener">LinkedIn</a>
+        <a class="pf-btn pf-btn--ghost" href="mailto:marianne@mariannemiettinen.com">Email me</a>
+      </div>
+    </div>
+
+    <div class="pf-hero__media">
+      <div class="pf-hero__blob" aria-hidden="true"></div>
+      <img class="pf-hero__photo" src="images/marianne-cutout.webp" width="720" height="643"
+           alt="Marianne Miettinen, smiling, in a red patterned top." fetchpriority="high">
+      <p class="pf-hero__chip pf-hero__chip--a"><b>Research-informed</b> design</p>
+      <p class="pf-hero__chip pf-hero__chip--b">Shipped <b>Otso</b> · Chrome extension</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══ CASE STUDIES ═══════════════════════════════════════════════════
+     Three tab buttons under the hero (MM's sketch), then the chosen case
+     study. Each study is a run of "slides" — one idea per screen, picture
+     first. portfolio.js adds the slim bar that keeps you oriented. -->
+<section class="pf-studies" id="case-studies" aria-label="Case studies">
+  <div class="pf-wrap">
+    <p class="pf-eyebrow pf-studies__eyebrow">Selected work</p>
+    <div class="pf-tabs" role="tablist" aria-label="Case studies">
+      <button class="pf-tab" role="tab" id="tab-otso" aria-controls="cs-otso" aria-selected="true" data-study="otso">
+        <span class="pf-tab__num">Case study 1</span>
+        <span class="pf-tab__name">Otso – Intentional Videos</span>
+        <span class="pf-tab__meta">Product design · research · shipped</span>
+      </button>
+      <button class="pf-tab" role="tab" id="tab-omnia" aria-controls="cs-omnia" aria-selected="false" tabindex="-1" data-study="omnia">
+        <span class="pf-tab__num">Case study 2</span>
+        <span class="pf-tab__name">Youth workshop research</span>
+        <span class="pf-tab__meta">User research · 49 participants</span>
+      </button>
+      <button class="pf-tab" role="tab" id="tab-castifai" aria-controls="cs-castifai" aria-selected="false" tabindex="-1" data-study="castifai">
+        <span class="pf-tab__num">Case study 3</span>
+        <span class="pf-tab__name">Castifai</span>
+        <span class="pf-tab__meta">Usability testing · freelance</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ─────────────────────────── CASE STUDY 1 · OTSO ─────────────────── -->
+  <article class="pf-cs" id="cs-otso" role="tabpanel" aria-labelledby="tab-otso"
+           data-study="otso" data-name="Otso – Intentional Videos" data-short="Otso">
+
+    <!-- 0 · Cover: the image with the project name on top of it -->
+    <section class="pf-slide pf-slide--cover" data-title="Overview" aria-labelledby="otsoH">
+      <div class="pf-wrap">
+        <div class="pf-cover">
+          <div class="pf-cover__text">
+            <p class="pf-cover__kicker">Case study 1 of 3 · Jun–Nov 2026</p>
+            <h2 class="pf-cover__h" id="otsoH">Otso – Intentional Videos</h2>
+            <p class="pf-cover__sub">Helping people watch videos with intention, not distraction.</p>
+          </div>
+          <figure class="pf-cover__shot">
+            <div class="pf-frame pf-frame--float">
+              <div class="pf-frame__bar" aria-hidden="true"><i></i><i></i><i></i><span>otso.website</span></div>
+              <img src="images/otso/v2-home.webp" width="1600" height="1000" data-zoom
+                   alt="Otso's home page: 'Stop losing hours to YouTube', a Start video session button, and an illustration of a young man at a laptop.">
+            </div>
+          </figure>
+        </div>
+
+        <div class="pf-intro">
+          <p class="pf-intro__lead">
+            Otso is a Chrome extension and web app that replaces YouTube's endless feed with a
+            short check-in: <b>name how you feel, decide what you want, choose how long</b> — then
+            watch, and get back to your day.
+          </p>
+          <dl class="pf-facts">
+            <div><dt>My role</dt><dd>Solo: research, UX/UI design, testing. Built with AI-assisted coding</dd></div>
+            <div><dt>Timeline</dt><dd>June–Nov 2026 · v1 shipped in July</dd></div>
+            <div><dt>Platform</dt><dd>Chrome extension + web app</dd></div>
+            <div><dt>Tools</dt><dd>Figma · ChatGPT for explorations · Claude Code for the build</dd></div>
+            <div><dt>Status</dt><dd>v1 on the Chrome Web Store · v2 live at otso.website</dd></div>
+          </dl>
+          <nav class="pf-chapters" aria-label="Chapters in this case study">
+            <p class="pf-chapters__h">The story in 10 chapters</p>
+            <ol class="pf-chapters__list"></ol>
+          </nav>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1 · Problem -->
+    <section class="pf-slide" data-title="The problem" aria-labelledby="otso1H">
+      <div class="pf-wrap pf-split">
+        <div class="pf-split__text">
+          <p class="pf-kicker">The problem</p>
+          <h3 class="pf-h" id="otso1H">YouTube is full of things worth learning — and just as full of hours that slip away.</h3>
+          <p class="pf-p">
+            Most "focus" tools simply block the app. But people don't want to quit YouTube; they
+            want to stop leaving it feeling worse. I chose YouTube because I use it myself, and I
+            wanted the design to be evidence-based, so I started with research instead of a blocker.
+          </p>
+        </div>
+        <figure class="pf-split__visual">
+          <div class="pf-art">
+            <img src="images/otso/problem-illustration.webp" width="876" height="349" loading="lazy" data-zoom
+                 alt="Illustration: four people at night, anxious, surrounded by phones and laptops playing YouTube. Thought bubbles read 'why am I doing this?' and 'just one more video'.">
+          </div>
+          <figcaption class="pf-cap">The moment Otso is designed for: "just one more video".</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 2 · Research -->
+    <section class="pf-slide" data-title="Research" aria-labelledby="otso2H">
+      <div class="pf-wrap pf-split">
+        <div class="pf-split__text">
+          <p class="pf-kicker">Research</p>
+          <h3 class="pf-h" id="otso2H">I talked to people before designing anything.</h3>
+          <ul class="pf-stats">
+            <li><b>4</b><span>interviews</span></li>
+            <li><b>2</b><span>polls · 50+ responses</span></li>
+            <li><b>12</b><span>user tests with 4 people</span></li>
+          </ul>
+          <p class="pf-p">What came back shaped every screen:</p>
+        </div>
+        <div class="pf-split__visual">
+          <div class="pf-insights">
+            <article class="pf-insight">
+              <p class="pf-insight__n">1</p>
+              <h4>Entertainment is OK</h4>
+              <p>Many people use YouTube to relax — and that's OK.</p>
+            </article>
+            <article class="pf-insight">
+              <p class="pf-insight__n">2</p>
+              <h4>Intentions slip</h4>
+              <p>People need support sticking to what they meant to watch.</p>
+            </article>
+            <article class="pf-insight">
+              <p class="pf-insight__n">3</p>
+              <h4>Procrastination is emotional</h4>
+              <p>Fear or anxiety about a task makes us delay it — often with a video.</p>
+            </article>
+          </div>
+          <figure class="pf-art pf-art--strip">
+            <img src="images/otso/interview-illustration.webp" width="842" height="241" loading="lazy" data-zoom
+                 alt="Illustration of a user interview: a researcher listening to a participant, with sticky notes listing insights: too much time, guilt afterwards, want control, hard to stop.">
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 · Process (the Double Diamond, with what really happened in each stage) -->
+    <section class="pf-slide" data-title="Process" aria-labelledby="otso3H">
+      <div class="pf-wrap">
+        <div class="pf-head">
+          <p class="pf-kicker">Process</p>
+          <h3 class="pf-h" id="otso3H">Built through the Double Diamond — with real work in every stage.</h3>
+        </div>
+        <svg class="pf-diamond" viewBox="0 0 600 64" preserveAspectRatio="none" aria-hidden="true">
+          <polygon points="0,32 150,2 300,32 150,62" class="pf-diamond__a" vector-effect="non-scaling-stroke"/>
+          <polygon points="300,32 450,2 600,32 450,62" class="pf-diamond__b" vector-effect="non-scaling-stroke"/>
+          <line x1="150" y1="2" x2="150" y2="62" vector-effect="non-scaling-stroke"/><line x1="450" y1="2" x2="450" y2="62" vector-effect="non-scaling-stroke"/>
+        </svg>
+        <p class="pf-diamond__labels" aria-hidden="true"><span>Discover</span><span>Define</span><span>Develop</span><span>Deliver</span></p>
+        <ol class="pf-stages">
+          <li class="pf-stage">
+            <p class="pf-stage__name">1 · Discover</p>
+            <p class="pf-stage__what">4 interviews and 2 polls with 50+ responses.</p>
+            <img src="images/otso/interview-illustration.webp" width="842" height="241" loading="lazy" data-zoom data-gallery="process"
+                 alt="Illustration of a user interview with sticky notes of insights.">
+          </li>
+          <li class="pf-stage">
+            <p class="pf-stage__name">2 · Define</p>
+            <p class="pf-stage__what">Two needs to design for.</p>
+            <div class="pf-notes" aria-label="The two needs">
+              <p class="pf-note">Help me stick to my intention</p>
+              <p class="pf-note pf-note--b">Help me understand the feeling behind the urge</p>
+            </div>
+          </li>
+          <li class="pf-stage">
+            <p class="pf-stage__name">3 · Develop</p>
+            <p class="pf-stage__what">Wireframes and early designs in June; early tests cut the journaling.</p>
+            <img src="images/otso/wire-session.webp" width="1000" height="651" loading="lazy" data-zoom data-gallery="process"
+                 alt="Low-fidelity wireframe of 'Your session': a video series of five numbered videos with session length notes.">
+          </li>
+          <li class="pf-stage">
+            <p class="pf-stage__name">4 · Deliver</p>
+            <p class="pf-stage__what">v1 on the Chrome Web Store in July; early users' feedback shaped v2.</p>
+            <img src="images/otso/v1-home.webp" width="1600" height="1000" loading="lazy" data-zoom data-gallery="process"
+                 alt="Otso v1 home page as published in July 2026.">
+          </li>
+        </ol>
+        <div class="pf-who">
+          <p><b>My part:</b> research, wireframes, designs, every product decision, and reviewing each build.</p>
+          <p><b>AI's part:</b> ChatGPT turned my sketches into visual explorations; Claude Code wrote the code to my specs. 39 automated end-to-end test files drive the real extension and web app.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 · The idea: the whole flow, real v2 screens -->
+    <section class="pf-slide" data-title="The idea" aria-labelledby="otso4H">
+      <div class="pf-wrap">
+        <div class="pf-head">
+          <p class="pf-kicker">The idea</p>
+          <h3 class="pf-h" id="otso4H">Three small things before you press play.</h3>
+          <p class="pf-p pf-p--wide">Name how you feel, set an intention, choose how long. Then a ready-made series plays without the feed, and the session ends on purpose. Click any screen to enlarge it.</p>
+        </div>
+        <ol class="pf-flow">
+          <li><button type="button" class="pf-flow__item" data-zoom-src="images/otso/v2-feeling.webp" data-gallery="flow" data-caption="1 · How are you feeling right now?"><span class="pf-flow__crop"><img src="images/otso/v2-feeling.webp" width="1600" height="1000" loading="lazy" alt="Step 1: How are you feeling right now? Feelings in pleasant, unpleasant and unclear groups; Curious is selected."></span><span><b>1</b> Feeling</span></button></li>
+          <li><button type="button" class="pf-flow__item" data-zoom-src="images/otso/v2-why-feeling.webp" data-gallery="flow" data-caption="2 · What's behind this feeling? One honest sentence is enough."><span class="pf-flow__crop"><img src="images/otso/v2-why-feeling.webp" width="1600" height="1000" loading="lazy" alt="Step 2: What's behind this feeling? 'I feel Curious because I want to finally learn to play the piano'."></span><span><b>2</b> Why</span></button></li>
+          <li><button type="button" class="pf-flow__item" data-zoom-src="images/otso/v2-why-watch.webp" data-gallery="flow" data-caption="3 · Why do you want to watch videos now?"><span class="pf-flow__crop"><img src="images/otso/v2-why-watch.webp" width="1600" height="1000" loading="lazy" alt="Step 3: Why do you want to watch videos now? 'Want to learn' is selected."></span><span><b>3</b> Reason</span></button></li>
+          <li><button type="button" class="pf-flow__item" data-zoom-src="images/otso/v2-next.webp" data-gallery="flow" data-caption="4 · One quick tap: what you'll do after this session"><span class="pf-flow__crop"><img src="images/otso/v2-next.webp" width="1600" height="1000" loading="lazy" alt="Step 4: One quick tap — tiles for what you'll do after the session, like Work, Studying, Exercise."></span><span><b>4</b> After</span></button></li>
+          <li><button type="button" class="pf-flow__item" data-zoom-src="images/otso/v2-what.webp" data-gallery="flow" data-caption="5 · What do you want from YouTube right now?"><span class="pf-flow__crop"><img src="images/otso/v2-what.webp" width="1600" height="1000" loading="lazy" alt="Step 5: What do you want from YouTube right now? 'Piano lessons for beginners'."></span><span><b>5</b> Intention</span></button></li>
+          <li><button type="button" class="pf-flow__item" data-zoom-src="images/otso/v2-time.webp" data-gallery="flow" data-caption="6 · How long do you want to watch? Now → finish, in clock times"><span class="pf-flow__crop"><img src="images/otso/v2-time.webp" width="1600" height="1000" loading="lazy" alt="Step 6: How long do you want to watch? 30 minutes selected, with a now-to-finish timeline."></span><span><b>6</b> Time</span></button></li>
+          <li><button type="button" class="pf-flow__item" data-zoom-src="images/otso/v2-series.webp" data-gallery="flow" data-caption="7 · Your video series, fitted to the time you chose"><span class="pf-flow__crop"><img src="images/otso/v2-series.webp" width="1600" height="1000" loading="lazy" alt="Step 7: Here's your video series — four piano lessons, total time 28 minutes."></span><span><b>7</b> Series</span></button></li>
+          <li><button type="button" class="pf-flow__item" data-zoom-src="images/otso/v2-watching.webp" data-gallery="flow" data-caption="Watching: no feed, the plan and time left beside the video"><span class="pf-flow__crop"><img src="images/otso/v2-watching.webp" width="1600" height="1000" loading="lazy" alt="Watching a piano lesson, with the session panel: time left, intention and the video queue."></span><span><b>▶</b> Watch</span></button></li>
+          <li><button type="button" class="pf-flow__item" data-zoom-src="images/otso/v2-complete.webp" data-gallery="flow" data-caption="Session complete: your next activity, large"><span class="pf-flow__crop"><img src="images/otso/v2-complete.webp" width="1600" height="1000" loading="lazy" alt="Session complete! Your next activity: Exercise. 28 minutes saved."></span><span><b>✓</b> Done</span></button></li>
+          <li class="pf-flow__cta"><a href="https://www.otso.website" target="_blank" rel="noopener"><b>Try the real flow</b><span>otso.website <span aria-hidden="true">&rarr;</span></span></a></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 5 · Decision 1 -->
+    <section class="pf-slide" data-title="Decision 1" aria-labelledby="otso5H">
+      <div class="pf-wrap pf-split">
+        <div class="pf-split__text">
+          <p class="pf-kicker">Decision 1 of 3</p>
+          <h3 class="pf-h" id="otso5H">I let people choose entertainment — not only learning.</h3>
+          <p class="pf-because"><b>Why:</b> my 4 interviews showed that many people use YouTube for entertainment — and that's OK.</p>
+          <p class="pf-p">So "Want to feel better" and "Want to be inspired" sit right next to "Want to learn". The point is to notice <i>why</i> you're watching, not to judge it.</p>
+        </div>
+        <div class="pf-split__visual pf-pair">
+          <figure>
+            <span class="pf-tag pf-tag--v1">Early design · June 2026</span>
+            <div class="pf-frame"><img src="images/otso/fig-why.webp" width="1100" height="680" loading="lazy" data-zoom data-gallery="d1"
+                 alt="Early design, June 2026: 'What do you want from YouTube right now?' with reasons like Want to feel better, Want to learn, Want to belong, Want to be inspired."></div>
+          </figure>
+          <figure>
+            <span class="pf-tag pf-tag--v2">Built · v2</span>
+            <div class="pf-frame"><img src="images/otso/v2-why-watch.webp" width="1600" height="1000" loading="lazy" data-zoom data-gallery="d1"
+                 alt="Otso v2: 'Why do you want to watch videos now?' with the same reasons as one-tap choices."></div>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 · Decision 2 -->
+    <section class="pf-slide" data-title="Decision 2" aria-labelledby="otso6H">
+      <div class="pf-wrap pf-split">
+        <div class="pf-split__text">
+          <p class="pf-kicker">Decision 2 of 3</p>
+          <h3 class="pf-h" id="otso6H">I cut long journaling down to taps and a few words.</h3>
+          <p class="pf-because"><b>Why:</b> in early user tests, both participants said the journaling was too much.</p>
+          <p class="pf-p">So I kept cutting. In v1 you still typed your next step <i>after</i> the video, in at least 4 different words. In v2 it's one tap on a tile <i>before</i> you start. Drag the line to compare.</p>
+        </div>
+        <div class="pf-split__visual">
+          <div class="pf-compare" style="--pos: 50%">
+            <span class="pf-tag pf-tag--v1 pf-compare__l">v1 · July</span>
+            <span class="pf-tag pf-tag--v2 pf-compare__r">v2 · Nov</span>
+            <div class="pf-frame">
+              <div class="pf-compare__stage">
+                <img class="pf-compare__before" src="images/otso/v1-intention.webp" width="1600" height="1000" loading="lazy"
+                     alt="v1: 'Your intention for the next hour' — the answer 'Exercise' is rejected: use at least 4 different words.">
+                <img class="pf-compare__after" src="images/otso/v2-next.webp" width="1600" height="1000" loading="lazy"
+                     alt="v2: 'One quick tap' — tiles for what you'll do after the session.">
+                <span class="pf-compare__handle" aria-hidden="true"></span>
+              </div>
+            </div>
+            <input class="pf-compare__range" type="range" min="0" max="100" value="50" aria-label="Compare v1 and v2: drag to reveal more of either version">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7 · Decision 3 -->
+    <section class="pf-slide" data-title="Decision 3" aria-labelledby="otso7H">
+      <div class="pf-wrap pf-split">
+        <div class="pf-split__text">
+          <p class="pf-kicker">Decision 3 of 3</p>
+          <h3 class="pf-h" id="otso7H">I shipped v1 without the copy-script feature.</h3>
+          <p class="pf-because"><b>Why:</b> building it took far longer than I expected. I chose to keep my own deadline and publish without this non-essential feature.</p>
+          <p class="pf-p">v1 went live on the Chrome Web Store in July with a small "Upcoming feature" label. Copy script arrived later, in the v2 web app.</p>
+        </div>
+        <figure class="pf-split__visual">
+          <span class="pf-tag pf-tag--v1">v1 · shipped July 2026</span>
+          <div class="pf-frame pf-frame--mark">
+            <div class="pf-frame__bar" aria-hidden="true"><i></i><i></i><i></i><span>Chrome extension · v1.0</span></div>
+            <div class="pf-frame__img">
+              <img src="images/otso/v1-watching.webp" width="1600" height="1000" loading="lazy" data-zoom
+                   alt="Otso v1 watching screen: the video, a Video series list, Next video and Exit buttons, and a chip reading 'Upcoming feature: copy script'.">
+              <span class="pf-ring" style="left:13.2%; top:54.4%; width:21.2%; height:7.4%" aria-hidden="true"></span>
+            </div>
+          </div>
+          <figcaption class="pf-cap">Circled: the feature I deliberately left for later.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 8 · v1 → v2: one comparison, five screens to choose from -->
+    <section class="pf-slide" data-title="v1 → v2" aria-labelledby="otso8H">
+      <div class="pf-wrap">
+        <div class="pf-explorer pf-split pf-split--explorer">
+          <div class="pf-split__text">
+            <p class="pf-kicker">Iteration</p>
+            <h3 class="pf-h" id="otso8H">What changed from v1 to v2 — and why.</h3>
+              <div class="pf-explorer__tabs" role="group" aria-label="Choose a screen to compare">
+                <button type="button" class="pf-chip is-on" aria-pressed="true"
+                  data-before="images/otso/v1-feeling.webp" data-after="images/otso/v2-feeling.webp"
+                  data-before-alt="v1 feelings step: 13 difficult feelings as pills." data-after-alt="v2 feelings step: 15 feelings grouped as pleasant, unpleasant and unclear."
+                  data-what="13 difficult feelings became 15 feelings in three groups: pleasant, unpleasant and unclear — one tap each."
+                  data-why="Part of the v2 flow redesign: one calm card per step, a clear 'Step 1 of 7' bar, and labels that are quick to scan.">Feelings</button>
+                <button type="button" class="pf-chip" aria-pressed="false"
+                  data-before="images/otso/v1-time.webp" data-after="images/otso/v2-time.webp"
+                  data-before-alt="v1 time step: bright pie chart of your day and a coloured timeline." data-after-alt="v2 time step: length buttons and a calm now-to-finish line with clock times."
+                  data-what="A bright pie chart of your day became a calm Now → Finish line with both clock times."
+                  data-why="One deep green accent instead of bright colours, and one plain sentence instead of two charts. The day overview is still there, folded away."
+                  >Time</button>
+                <button type="button" class="pf-chip" aria-pressed="false"
+                  data-before="images/otso/v1-watching.webp" data-after="images/otso/v2-watching.webp"
+                  data-before-alt="v1 watching screen with a small player." data-after-alt="v2 watching screen with a large player and a session panel."
+                  data-what="A small player became a large one, with time left, your intention and the queue beside it."
+                  data-why="YouTube picks video quality from the player's size: v1's player was about 556 px wide, so videos played at around 480p. v2's plays at 720p on a typical laptop."
+                  >Watching</button>
+                <button type="button" class="pf-chip" aria-pressed="false"
+                  data-before="images/otso/v1-intention.webp" data-after="images/otso/v2-next.webp"
+                  data-before-alt="v1: typing your intention after the video, with a 4-word rule." data-after-alt="v2: one quick tap on what you'll do next, before watching."
+                  data-what="Typing your next step after the video (4+ words) became one tap before you start."
+                  data-why="Early testers found the journaling too much — see Decision 2."
+                  >Next step</button>
+                <button type="button" class="pf-chip" aria-pressed="false"
+                  data-before="images/otso/v1-end.webp" data-after="images/otso/v2-complete.webp"
+                  data-before-alt="v1 end screen: coins, minutes saved and a calendar." data-after-alt="v2 'Session complete!' with the next activity shown large."
+                  data-what="Coins, a calendar and a long button became 'Session complete!' with your next activity large in the middle."
+                  data-why="A shorter ending with less text, so the next activity is the one thing you see."
+                  >Ending</button>
+              </div>
+              <div class="pf-explorer__notes" aria-live="polite">
+                <p><b>What changed</b><span class="pf-explorer__what">13 difficult feelings became 15 feelings in three groups: pleasant, unpleasant and unclear — one tap each.</span></p>
+                <p><b>Why</b><span class="pf-explorer__why">Part of the v2 flow redesign: one calm card per step, a clear 'Step 1 of 7' bar, and labels that are quick to scan.</span></p>
+              </div>
+          </div>
+          <div class="pf-split__visual">
+            <div class="pf-compare" style="--pos: 50%">
+              <span class="pf-tag pf-tag--v1 pf-compare__l">v1 · July 2026</span>
+              <span class="pf-tag pf-tag--v2 pf-compare__r">v2 · Nov 2026</span>
+              <div class="pf-frame">
+                <div class="pf-compare__stage">
+                  <img class="pf-compare__before" src="images/otso/v1-feeling.webp" width="1600" height="1000" loading="lazy" alt="v1 feelings step: 13 difficult feelings as pills.">
+                  <img class="pf-compare__after" src="images/otso/v2-feeling.webp" width="1600" height="1000" loading="lazy" alt="v2 feelings step: 15 feelings grouped as pleasant, unpleasant and unclear.">
+                  <span class="pf-compare__handle" aria-hidden="true"></span>
+                </div>
+              </div>
+              <input class="pf-compare__range" type="range" min="0" max="100" value="50" aria-label="Compare v1 and v2: drag to reveal more of either version">
+            </div>
+          </div>
+        </div>
+
+        <ul class="pf-changes">
+          <li><b>Privacy first.</b> After early users' feedback on privacy and permissions, v2 asks for no site access at install and explains your data plainly before anything is turned on.</li>
+          <li><b>A new name.</b> Google's brand verification refused "Intentional YouTube" — YouTube is Google's trademark. The product became Otso, after the bear of Finnish myth.</li>
+          <li><b>Honest copy.</b> I removed every "no ads" claim: YouTube's own player still shows YouTube's ads.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 9 · Final product -->
+    <section class="pf-slide" data-title="Final product" aria-labelledby="otso9H">
+      <div class="pf-wrap">
+        <div class="pf-head pf-head--row">
+          <div>
+            <p class="pf-kicker">Final product · v2</p>
+            <h3 class="pf-h" id="otso9H">Today: courses, a study calendar and a calmer flow.</h3>
+          </div>
+          <a class="pf-btn pf-btn--primary" href="https://www.otso.website" target="_blank" rel="noopener">Try Otso <span aria-hidden="true">&rarr;</span></a>
+        </div>
+        <div class="pf-gallery">
+          <figure>
+            <div class="pf-frame">
+              <div class="pf-frame__bar" aria-hidden="true"><i></i><i></i><i></i><span>otso.website · My Courses</span></div>
+              <img src="images/otso/v2-courses.webp" width="1600" height="1000" loading="lazy" data-zoom data-gallery="final"
+                   alt="My Courses: this season's deadline, season progress and three courses with thumbnails.">
+            </div>
+            <figcaption class="pf-cap">My Courses: save a series as a course and finish it within a season.</figcaption>
+          </figure>
+          <figure>
+            <div class="pf-frame">
+              <div class="pf-frame__bar" aria-hidden="true"><i></i><i></i><i></i><span>otso.website · My schedule</span></div>
+              <img src="images/otso/v2-calendar.webp" width="1600" height="1000" loading="lazy" data-zoom data-gallery="final"
+                   alt="Allocate study time to calendar: a week grid with study blocks for three courses.">
+            </div>
+            <figcaption class="pf-cap">A week calendar for study blocks. <button type="button" class="pf-textbtn" data-zoom-src="images/otso/v2-course.webp" data-gallery="final" data-caption="A course page: start anywhere, progress saved.">See a course page too</button></figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10 · Status & reflection -->
+    <section class="pf-slide" data-title="Results" aria-labelledby="otso10H">
+      <div class="pf-wrap pf-split">
+        <div class="pf-split__text">
+          <p class="pf-kicker">Status &amp; reflection</p>
+          <h3 class="pf-h" id="otso10H">Every screen had a reason.</h3>
+          <ul class="pf-status-list">
+            <li><span class="pf-dot pf-dot--ok"></span>v1 published on the Chrome Web Store in July 2026</li>
+            <li><span class="pf-dot pf-dot--ok"></span>v2 web app live at <a href="https://www.otso.website" target="_blank" rel="noopener">otso.website</a></li>
+            <li><span class="pf-dot pf-dot--wait"></span>v2 extension not yet in the Chrome Web Store</li>
+          </ul>
+          <p class="pf-p">
+            That's how I work: find out what's actually true first, then cut everything that isn't
+            earning its place. I haven't measured v2's effect on watching habits yet — that's the next test.
+          </p>
+        </div>
+        <div class="pf-split__visual">
+          <!-- The one-tap check-in, as a tiny game (kept from the old walkthrough). -->
+          <div class="pf-play">
+            <p class="pf-play__h">Try the check-in</p>
+            <p class="pf-play__p" id="gameText">Good feelings and hard ones. Click each one to catch it — that single tap is the entire check-in.</p>
+            <div class="game" id="game">
+              <div class="game__sky" id="sky"></div>
+              <p class="game__label">click to catch</p>
+              <div class="game__holes" id="holes"></div>
+              <div class="game__win" id="gameWin" hidden>
+                <span class="game__check" aria-hidden="true">&#9989;</span>
+                <p>All named.</p>
+                <button type="button" class="pf-btn pf-btn--ghost pf-btn--sm" id="gameAgain">Play again</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="pf-wrap pf-cs__end">
+      <button type="button" class="pf-next" data-go-study="omnia">
+        <span class="pf-next__small">Next</span>
+        <span class="pf-next__big">Case Study 2 <span aria-hidden="true">&rarr;</span></span>
+        <span class="pf-next__name">Youth workshop research</span>
+      </button>
+    </div>
+  </article>
+
+  <!-- ─────────────────────── CASE STUDY 2 · YOUTH WORKSHOP ──────────────
+       The organisation is not named and no results are shown until it
+       approves — see MM's playbook ("Ask Omnia for permission before naming
+       them or publishing findings"). -->
+  <article class="pf-cs" id="cs-omnia" role="tabpanel" aria-labelledby="tab-omnia" hidden
+           data-study="omnia" data-name="Youth workshop research" data-short="Research">
+
+    <section class="pf-slide pf-slide--cover" data-title="Overview" aria-labelledby="omniaH">
+      <div class="pf-wrap">
+        <div class="pf-cover pf-cover--navy">
+          <div class="pf-cover__text">
+            <p class="pf-cover__kicker">Case study 2 of 3 · 2026</p>
+            <h2 class="pf-cover__h pf-cover__h--long" id="omniaH">Understanding the needs of young people in a youth workshop</h2>
+            <p class="pf-cover__sub">An independent needs study with 49 participants.</p>
+          </div>
+          <figure class="pf-cover__shot">
+            <div class="pf-frame pf-frame--float">
+              <img src="images/omnia/research-question.webp" width="1600" height="900" loading="lazy" data-zoom
+                   alt="Title slide of the results deck, in Finnish: 'What challenges do workshop participants have in finding work and in their wellbeing?' — 49 respondents, 5 questions.">
+            </div>
+          </figure>
+        </div>
+        <div class="pf-intro">
+          <p class="pf-intro__lead">
+            I wanted to know what makes finding work or a study place hard for young people in a
+            youth workshop, and how they are doing. I started the study on my own initiative, ran
+            it, and turned the answers into a results deck.
+          </p>
+          <dl class="pf-facts">
+            <div><dt>My role</dt><dd>Initiator and researcher (independent)</dd></div>
+            <div><dt>Participants</dt><dd>49 workshop members</dd></div>
+            <div><dt>Method</dt><dd>Questionnaire with 5 questions</dd></div>
+            <div><dt>Output</dt><dd>A results deck, in Finnish</dd></div>
+            <div><dt>Status</dt><dd>Results private until the organisation approves</dd></div>
+          </dl>
+          <nav class="pf-chapters" aria-label="Chapters in this case study">
+            <p class="pf-chapters__h">The story in 3 chapters</p>
+            <ol class="pf-chapters__list"></ol>
+          </nav>
+        </div>
+      </div>
+    </section>
+
+    <section class="pf-slide" data-title="Method" aria-labelledby="omnia1H">
+      <div class="pf-wrap">
+        <div class="pf-head">
+          <p class="pf-kicker">Method</p>
+          <h3 class="pf-h" id="omnia1H">From 49 answers to a few clear takeaways.</h3>
+        </div>
+        <ol class="pf-pipeline">
+          <li><b>49</b><span>answers to a 5-question questionnaire</span></li>
+          <li><b>1</b><span>master dataset, every respondent numbered 1–49</span></li>
+          <li><b>5</b><span>questions, each answer ranked, with the count behind every %</span></li>
+          <li><b>1</b><span>slide of key takeaways</span></li>
+        </ol>
+        <div class="pf-who">
+          <p><b>Rigour:</b> every number is counted straight from the master data — nothing estimated or added.</p>
+          <p><b>AI's part:</b> I made the deck with AI's help, then edited and checked it myself.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="pf-slide" data-title="Results" aria-labelledby="omnia2H">
+      <div class="pf-wrap pf-split">
+        <div class="pf-split__text">
+          <p class="pf-kicker">Results</p>
+          <h3 class="pf-h" id="omnia2H">One slide per question, ranked by what people chose.</h3>
+          <p class="pf-p">The results are blurred on purpose. They belong to the participants and the organisation, so they stay private until the organisation agrees to publish them.</p>
+          <p class="pf-because"><b>Ask me:</b> I'm happy to walk you through the findings in an interview.</p>
+        </div>
+        <figure class="pf-split__visual">
+          <div class="pf-frame pf-frame--blur">
+            <img src="images/omnia/results-blurred.webp" width="1600" height="900" loading="lazy"
+                 alt="A results slide with a ranked bar chart, deliberately blurred so nothing can be read.">
+            <span class="pf-lock">Confidential until approved</span>
+          </div>
+        </figure>
+      </div>
+    </section>
+
+    <section class="pf-slide" data-title="Ethics & next" aria-labelledby="omnia3H">
+      <div class="pf-wrap pf-split">
+        <div class="pf-split__text">
+          <p class="pf-kicker">Ethics, limits &amp; next steps</p>
+          <h3 class="pf-h" id="omnia3H">Careful with people's answers.</h3>
+          <p class="pf-p">Young people in a youth workshop trusted me with honest answers about work and wellbeing. That shaped what I publish and how I talk about it.</p>
+        </div>
+        <div class="pf-split__visual">
+          <ul class="pf-cards">
+            <li><b>A snapshot, not a census</b><span>49 people in one workshop don't speak for all young people.</span></li>
+            <li><b>No raw answers</b><span>No individual responses or quotes are published.</span></li>
+            <li><b>No names yet</b><span>Neither people nor the organisation, until they say yes.</span></li>
+            <li><b>Next</b><span>Agree with the staff what can be shared, then turn the findings into recommendations.</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <div class="pf-wrap pf-cs__end">
+      <button type="button" class="pf-next" data-go-study="castifai">
+        <span class="pf-next__small">Next</span>
+        <span class="pf-next__big">Case Study 3 <span aria-hidden="true">&rarr;</span></span>
+        <span class="pf-next__name">Castifai</span>
+      </button>
+    </div>
+  </article>
+
+  <!-- ───────────────────────── CASE STUDY 3 · CASTIFAI ──────────────── -->
+  <article class="pf-cs" id="cs-castifai" role="tabpanel" aria-labelledby="tab-castifai" hidden
+           data-study="castifai" data-name="Castifai" data-short="Castifai">
+
+    <section class="pf-slide pf-slide--cover" data-title="Overview" aria-labelledby="castifaiH">
+      <div class="pf-wrap">
+        <div class="pf-cover pf-cover--clay">
+          <div class="pf-cover__text">
+            <p class="pf-cover__kicker">Case study 3 of 3 · 2026</p>
+            <h2 class="pf-cover__h" id="castifaiH">Castifai</h2>
+            <p class="pf-cover__sub">Usability testing for an early-stage startup.</p>
+          </div>
+          <figure class="pf-cover__shot">
+            <div class="pf-frame pf-frame--float">
+              <img src="images/castifai/landing-before-after.webp" width="741" height="403" loading="lazy" data-zoom
+                   alt="Castifai's landing page before and after. Before: 'Turn what you watch into what you're known for'. After: 'Turn any video into LinkedIn content in 30 seconds'.">
+            </div>
+          </figure>
+        </div>
+        <div class="pf-intro">
+          <p class="pf-intro__lead">
+            Castifai turns videos into LinkedIn posts. As a freelance UX tester in the startup's early
+            phase, I used the product like a new customer would and reported where it lost me.
+          </p>
+          <dl class="pf-facts">
+            <div><dt>My role</dt><dd>Freelance UX tester</dd></div>
+            <div><dt>Client</dt><dd>Castifai, an early-stage startup</dd></div>
+            <div><dt>When</dt><dd>2026</dd></div>
+            <div><dt>Focus</dt><dd>Onboarding, conversion and payments</dd></div>
+          </dl>
+          <nav class="pf-chapters" aria-label="Chapters in this case study">
+            <p class="pf-chapters__h">The story in 2 chapters</p>
+            <ol class="pf-chapters__list"></ol>
+          </nav>
+        </div>
+      </div>
+    </section>
+
+    <section class="pf-slide" data-title="What I did" aria-labelledby="castifai1H">
+      <div class="pf-wrap">
+        <div class="pf-head">
+          <p class="pf-kicker">What I did</p>
+          <h3 class="pf-h" id="castifai1H">Five kinds of evidence the team could act on.</h3>
+        </div>
+        <ol class="pf-steps">
+          <li><b>Screen recordings</b><span>Of every place where I, as a user, got stuck.</span></li>
+          <li><b>Bugs &amp; payments</b><span>Bug reporting and payment testing.</span></li>
+          <li><b>Most valuable features</b><span>Which features mattered most to a new user.</span></li>
+          <li><b>Step-by-step reports</b><span>With screenshots of the problems in onboarding and conversion.</span></li>
+          <li><b>Designs, as a bonus</b><span>Design suggestions for my client, on top of the testing.</span></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="pf-slide" data-title="Before / after" aria-labelledby="castifai2H">
+      <div class="pf-wrap pf-split">
+        <div class="pf-split__text">
+          <p class="pf-kicker">Before / after</p>
+          <h3 class="pf-h" id="castifai2H">The landing page, before and after my feedback.</h3>
+          <p class="pf-p">February, before my feedback: "Turn what you watch into what you're known for". April: "Turn any video into LinkedIn content in 30 seconds".</p>
+          <p class="pf-p pf-p--muted">Castifai may have updated the page further since my consultation.</p>
+        </div>
+        <figure class="pf-split__visual">
+          <div class="pf-frame">
+            <img src="images/castifai/landing-before-after.webp" width="741" height="403" loading="lazy" data-zoom
+                 alt="Castifai's landing page in February 2026 and again in April 2026, side by side.">
+          </div>
+          <figcaption class="pf-cap">Castifai's landing page, February → April 2026.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <div class="pf-wrap pf-cs__end">
+      <button type="button" class="pf-next" data-go-study="otso">
+        <span class="pf-next__small">Back to the start</span>
+        <span class="pf-next__big">Case Study 1 <span aria-hidden="true">&uarr;</span></span>
+        <span class="pf-next__name">Otso – Intentional Videos</span>
+      </button>
+    </div>
+  </article>
+</section>
+
+<!-- ══ CONTACT — the very bottom of the page ═════════════════════════ -->
+<footer class="pf-contact" id="contact" aria-labelledby="pfContactH">
+  <div class="pf-wrap pf-contact__grid">
+    <div>
+      <p class="pf-eyebrow pf-eyebrow--light">Contact</p>
+      <h2 class="pf-contact__h" id="pfContactH">Let's talk.</h2>
+      <p class="pf-contact__p">I'm looking for a UX or product design internship or junior role, where I can bring research and product-building skills and learn from experienced designers.</p>
+    </div>
+    <ul class="pf-contact__list">
+      <li><span>Email</span><a href="mailto:marianne@mariannemiettinen.com">marianne@mariannemiettinen.com</a></li>
+      <li><span>LinkedIn</span><a href="https://linkedin.com/in/mariannemiettinen" target="_blank" rel="noopener">linkedin.com/in/mariannemiettinen</a></li>
+      <li><span>Based in</span><p>Espoo, Finland</p></li>
+    </ul>
+  </div>
+  <div class="pf-wrap pf-contact__foot">
+    <p>&copy; 2026 Marianne Miettinen</p>
+    <p class="pf-contact__more">
+      <button type="button" class="pf-link" data-open="about">About me</button>
+      <button type="button" class="pf-link" data-open="work">Other projects</button>
+      <button type="button" class="pf-link" data-goto="challenge">30AppsBySep30 Challenge</button>
+    </p>
+  </div>
+</footer>
+
+</main>
 
 <!-- ── Other projects — same full-page pattern as About Me ─────────────────
      Three roles, each its own section. The structure is deliberately identical
@@ -560,7 +837,7 @@
 <div class="work" id="work" aria-label="Other projects" hidden>
   <div class="work__page">
 
-    <button class="about__back" id="workClose">&larr; Back to the story</button>
+    <button class="about__back" id="workClose">&larr; Back</button>
 
     <header class="work__intro">
       <p class="chapter">Other projects</p>
@@ -723,7 +1000,7 @@
 <div class="about" id="about" aria-label="About Marianne Miettinen" hidden>
   <div class="about__page">
 
-    <button class="about__back" id="aboutClose">&larr; Back to the story</button>
+    <button class="about__back" id="aboutClose">&larr; Back</button>
 
     <header class="about__intro">
       <!-- Not lazy: it is 42KB and sits at the very top of the page, so
@@ -757,8 +1034,8 @@
     </section>
 
     <section class="about__section" aria-labelledby="aboutProjectH">
-      <h2 class="about__h2" id="aboutProjectH">Intentional YouTube</h2>
-      <p class="about__meta">Chrome extension &middot; research &rarr; design &rarr; shipped product &middot; solo</p>
+      <h2 class="about__h2" id="aboutProjectH">Otso – Intentional Videos</h2>
+      <p class="about__meta">Formerly Intentional YouTube &middot; Chrome extension + web app &middot; research &rarr; design &rarr; shipped product &middot; solo</p>
 
       <p class="about__p">
         Built for people who don't want to waste time on YouTube but can't completely get rid
@@ -777,7 +1054,8 @@
     <section class="about__section" aria-labelledby="aboutContactH">
       <h2 class="about__h2" id="aboutContactH">Get in touch</h2>
       <div class="about__links">
-        <a class="cta" href="https://chromewebstore.google.com/detail/intentional-youtube/bpbbpkjadppijccljepebklbghihohcc" target="_blank" rel="noopener">Chrome Web Store &rarr;</a>
+        <a class="cta" href="https://www.otso.website" target="_blank" rel="noopener">Try Otso &rarr;</a>
+        <a class="lnk" href="https://chromewebstore.google.com/detail/intentional-youtube/bpbbpkjadppijccljepebklbghihohcc" target="_blank" rel="noopener">Chrome Web Store (v1)</a>
         <a class="lnk" href="mailto:marianne@mariannemiettinen.com">marianne@mariannemiettinen.com</a>
         <a class="lnk" href="https://linkedin.com/in/mariannemiettinen" target="_blank" rel="noopener">LinkedIn</a>
       </div>
@@ -785,6 +1063,17 @@
 
   </div>
 </div>
+
+<!-- Click-to-enlarge for every screenshot on the landing page (portfolio.js). -->
+<dialog class="pf-lightbox" id="pfLightbox" aria-label="Enlarged screenshot">
+  <figure class="pf-lightbox__fig">
+    <img class="pf-lightbox__img" id="pfLbImg" alt="">
+    <figcaption class="pf-lightbox__cap" id="pfLbCap"></figcaption>
+  </figure>
+  <button type="button" class="pf-lightbox__btn pf-lightbox__close" id="pfLbClose" aria-label="Close">&times;</button>
+  <button type="button" class="pf-lightbox__btn pf-lightbox__prev" id="pfLbPrev" aria-label="Previous picture">&larr;</button>
+  <button type="button" class="pf-lightbox__btn pf-lightbox__next" id="pfLbNext" aria-label="Next picture">&rarr;</button>
+</dialog>
 
 <!-- Firebase, in the "compat" flavour: it attaches a plain `firebase` global
      rather than needing import syntax and a bundler, which keeps this site a
@@ -803,6 +1092,7 @@
 <script src="apps.js?v=3"></script>
 <script src="firebase-config.js?v=2"></script>
 <script src="store.js?v=2"></script>
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
+<script src="portfolio.js?v=1"></script>
 </body>
 </html>
