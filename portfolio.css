@@ -930,3 +930,24 @@ body.about-open .pf-studybar { display: none; }
   .pf-hero__arrow path { stroke-dashoffset: 0; animation: none; }
   .pf-status__dot::after, .pf-ring { animation: none; }
 }
+
+/* External links (LinkedIn, project sites): green outline pill, icon first,
+   "opens elsewhere" arrow last — MM's reference, Nov 2026. */
+.pf-ext-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; }
+.pf-intro .pf-ext-row { grid-column: 1 / -1; }
+.pf-ext {
+  display: inline-flex; align-items: center; gap: 9px;
+  min-height: 48px; padding: 10px 18px 10px 16px; border-radius: 999px;
+  border: 2px solid var(--pf-green); background: var(--pf-card); color: var(--pf-green);
+  font: 700 15px/1.2 var(--font-body); text-decoration: none; white-space: nowrap;
+  transition: background .2s, color .2s, transform .16s;
+}
+.pf-ext:hover { background: var(--pf-green); color: #fff; transform: translateY(-1px); }
+.pf-ext__icon { width: 20px; height: 20px; flex: none; }
+.pf-ext__out { width: 15px; height: 15px; flex: none; opacity: .85; }
+.pf-ext:hover .pf-ext__icon rect { fill: #fff; }
+.pf-ext:hover .pf-ext__icon path[stroke="#fff"] { stroke: var(--pf-green); }
+.pf-ext--light { border-color: #fff; background: transparent; color: #fff; margin-top: 10px; min-height: 42px; }
+.pf-ext--light .pf-ext__icon path[stroke="#fff"] { stroke: var(--pf-green); }
+.pf-ext--light:hover { background: #fff; color: var(--pf-green); }
+.about .pf-ext { margin: 0; }
