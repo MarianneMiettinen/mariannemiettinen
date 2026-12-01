@@ -53,6 +53,9 @@
     'Decision 4 / 5': 'Päätös 4 / 5',
     'Decision 5 / 5': 'Päätös 5 / 5',
     'Before': 'Ennen',
+    'User needed to write 4–6 rows of text before proceeding': 'Käyttäjän piti kirjoittaa 4–6 riviä tekstiä ennen kuin pääsi eteenpäin',
+    "Before: a low-fidelity wireframe, 'Your intention for this session', with several rows of text to write before Continue.":
+      'Ennen: rautalankamalli ”Your intention for this session”, jossa piti kirjoittaa useita rivejä tekstiä ennen Jatka-painiketta.',
     'After': 'Jälkeen',
     '4 users said writing 6 rows of text was annoying.': '4 käyttäjää sanoi, että kuuden tekstirivin kirjoittaminen ärsytti.',
     'So feelings became one tap, and the explanation 4 words.': 'Siksi tunne valitaan nyt yhdellä napautuksella, ja selitykseen riittää 4 sanaa.',

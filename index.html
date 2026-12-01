@@ -17,7 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&family=Inter:wght@300..800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&family=Inter:wght@300..800&family=Caveat:wght@600&display=swap" rel="stylesheet">
 <!-- The ?v= is a cache-buster, not a real file name — the server ignores it.
      Without it browsers keep serving the copy they downloaded last time, which
      is why a deployed change could sit live and invisible for days. Bump the
@@ -26,7 +26,7 @@
 <link rel="stylesheet" href="styles.css?v=4">
 <!-- The landing page's design (Otso colours). Scoped, so the 30-app
      challenge page keeps the dark design from styles.css. -->
-<link rel="stylesheet" href="portfolio.css?v=3">
+<link rel="stylesheet" href="portfolio.css?v=4">
 </head>
 <body>
 
@@ -207,7 +207,10 @@
         <p class="pf-step"><b>1</b>Decision 1 / 5</p>
         <h3 class="pf-h" id="otso1H"><span class="pf-h__why">4 users said writing 6 rows of text was annoying.</span> <span>So feelings became one tap, and the explanation 4 words.</span></h3>
         <div class="pf-ba">
-          <figure><figcaption class="pf-ba__label">Before</figcaption><div class="pf-frame"><img src="images/otso/early-writing.webp" width="1032" height="601" loading="lazy" data-zoom data-gallery="d1" alt="Before: an early design asking the user to write why they feel sad, in a large text box."></div></figure>
+          <figure><figcaption class="pf-ba__label">Before</figcaption><div class="pf-frame pf-frame--note"><img src="images/otso/lowfi-intention.webp" width="722" height="507" loading="lazy" data-zoom data-gallery="d1" alt="Before: a low-fidelity wireframe, 'Your intention for this session', with several rows of text to write before Continue.">
+            <!-- Hand-drawn note on top of the wireframe (coordinates = the image's own pixels). -->
+            <svg class="pf-note__arrow" viewBox="0 0 722 507" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M214 92 C 150 110, 128 170, 150 225 C 165 258, 190 266, 214 262"/><path d="M214 262 L 198 250 M214 262 L 199 274"/></svg>
+            <p class="pf-note">User needed to write 4–6 rows of text before proceeding</p></div></figure>
           <span class="pf-ba__arrow" aria-hidden="true">&rarr;</span>
           <figure><figcaption class="pf-ba__label pf-ba__label--after">After</figcaption><div class="pf-frame"><img src="images/otso/v2-feeling.webp" width="1600" height="1000" loading="lazy" data-zoom data-gallery="d1" alt="After: feelings as one-tap choices, grouped as pleasant, unpleasant and unclear."></div></figure>
         </div>
@@ -626,7 +629,7 @@
 <script src="firebase-config.js?v=2"></script>
 <script src="store.js?v=2"></script>
 <script src="app.js?v=5"></script>
-<script src="i18n.js?v=1"></script>
+<script src="i18n.js?v=2"></script>
 <script src="portfolio.js?v=2"></script>
 </body>
 </html>

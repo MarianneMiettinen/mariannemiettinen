@@ -410,3 +410,14 @@ body.about-open .navlink.is-current { background: var(--pf-green); color: #fff; 
   .pf-hero__arrow path { stroke-dashoffset: 0; animation: none; }
   .pf-down { animation: none; }
 }
+
+/* Decision 1: the low-fi wireframe with a hand-drawn note on it. The frame
+   keeps the wireframe's own shape so the note and arrow stay in place. */
+.pf-frame--note { container-type: inline-size; }
+.pf-frame--note img { aspect-ratio: 722 / 507; object-fit: fill; }
+.pf-note__arrow { position: absolute; inset: 0; width: 100%; height: 100%; color: #D2552B; pointer-events: none; }
+.pf-note {
+  position: absolute; left: 30%; right: 3%; top: 6%; margin: 0;
+  font: 600 clamp(15px, 4.6cqw, 28px)/1.05 'Caveat', 'Segoe Print', cursive;
+  color: #D2552B; transform: rotate(-2deg); pointer-events: none;
+}
