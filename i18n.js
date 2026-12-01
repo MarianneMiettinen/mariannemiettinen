@@ -45,8 +45,8 @@
     'Helping people watch videos with intention, not distraction.': 'Auttaa katsomaan videoita tarkoituksella, ei huomaamatta.',
     'otso.website (opens in a new tab)': 'otso.website (avautuu uuteen välilehteen)',
     'Chrome Web Store (opens in a new tab)': 'Chrome Web Store (avautuu uuteen välilehteen)',
-    'Otso illustration: a young man at his laptop, thinking, with notes on the wall: My time. My choice. My focus.':
-      'Otson kuvitus: nuori mies miettii tietokoneen ääressä, seinällä lappuja: My time. My choice. My focus.',
+    'Otso promo: Stop losing hours to YouTube. Check in with how you feel, then choose what to watch — and for how long. www.otso.website':
+      'Otson mainoskuva: Stop losing hours to YouTube. Tunnista ensin tunteesi, valitse sitten mitä katsot — ja kuinka kauan. www.otso.website',
     'Decision 1 / 5': 'Päätös 1 / 5',
     'Decision 2 / 5': 'Päätös 2 / 5',
     'Decision 3 / 5': 'Päätös 3 / 5',
