@@ -89,8 +89,8 @@
 
     // ── case study 2 ──
     'Research': 'Tutkimus',
-    'Youth workshop research': 'Nuorten työpaja\u00ADtutkimus',   // \u00AD = soft hyphen: breaks as työpaja-/tutkimus
-    'An independent needs study with 49 young people.': 'Itsenäinen tarvekartoitus, jossa 49 nuorta.',
+    'Research on unemployed youth': 'Tutkimus työttömistä nuorista',
+    'An independent needs study with 49 young people.': 'Omasta aloitteestani tekemä tutkimus ongelmien kartoittamiseksi. Kiersin kyselemässä 49 nuorelta.',
     'Method': 'Menetelmä',
     'I asked 49 young people 5 questions and counted every answer from the raw data.':
       'Kysyin 49 nuorelta 5 kysymystä ja laskin jokaisen vastauksen suoraan aineistosta.',
