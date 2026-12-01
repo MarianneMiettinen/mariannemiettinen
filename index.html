@@ -26,7 +26,7 @@
 <link rel="stylesheet" href="styles.css?v=4">
 <!-- The landing page's design (Otso colours). Scoped, so the 30-app
      challenge page keeps the dark design from styles.css. -->
-<link rel="stylesheet" href="portfolio.css?v=4">
+<link rel="stylesheet" href="portfolio.css?v=5">
 </head>
 <body>
 
@@ -271,9 +271,9 @@
     </section>
   </article>
 
-  <!-- ─────────────────────── CASE STUDY 2 · YOUTH WORKSHOP ──────────────
-       The organisation is not named and no results are shown until it
-       approves (MM's playbook). -->
+  <!-- ─────────────────────── CASE STUDY 2 · RESEARCH ON UNEMPLOYED YOUTH ──
+       MM decided on 1 Dec 2026 to show the results deck. The organisation is
+       still not named on the page. -->
   <article class="pf-cs" id="cs-omnia" role="tabpanel" aria-labelledby="tab-omnia" hidden data-study="omnia" data-name="Research on unemployed youth">
 
     <section class="pf-slide pf-cover" aria-labelledby="omniaH">
@@ -294,12 +294,19 @@
 
     <section class="pf-slide" aria-labelledby="omnia1H">
       <div class="pf-wrap">
-        <p class="pf-step"><b>1</b>Method</p>
-        <h3 class="pf-h" id="omnia1H"><span class="pf-h__why">I asked 49 young people 5 questions and counted every answer from the raw data.</span> <span>The results stay private until the workshop approves.</span></h3>
-        <div class="pf-single">
-          <div class="pf-frame pf-frame--blur">
-            <img src="images/omnia/results-blurred.webp" width="1600" height="900" loading="lazy" alt="A results slide with a ranked bar chart, blurred on purpose so nothing can be read.">
-            <span class="pf-lock">Confidential until approved</span>
+        <p class="pf-step"><b>1</b>Results</p>
+        <h3 class="pf-h pf-h--tight" id="omnia1H"><span class="pf-h__why">I asked 49 young people 5 questions and counted every answer from the raw data.</span> <span>Here's what they told me.</span></h3>
+        <!-- The results deck (Google Slides "Nuorten minitutkimus – tulokset" and
+             its English copy). portfolio.js shows the slide set that matches the
+             EN / FI switch: images/omnia/slides/en|fi/01–12.webp. -->
+        <div class="pf-deck" data-deck data-count="12">
+          <div class="pf-frame pf-deck__frame">
+            <img class="pf-deck__img" src="images/omnia/slides/en/01.webp" width="1600" height="900" data-zoom alt="Results slide 1 of 12">
+          </div>
+          <div class="pf-deck__bar">
+            <button type="button" class="pf-deck__btn" data-deck-prev aria-label="Previous slide">&larr;</button>
+            <span class="pf-deck__count" aria-live="polite">1 / 12</span>
+            <button type="button" class="pf-deck__btn" data-deck-next aria-label="Next slide">&rarr;</button>
           </div>
         </div>
       </div>
@@ -629,7 +636,7 @@
 <script src="firebase-config.js?v=2"></script>
 <script src="store.js?v=2"></script>
 <script src="app.js?v=5"></script>
-<script src="i18n.js?v=3"></script>
-<script src="portfolio.js?v=2"></script>
+<script src="i18n.js?v=4"></script>
+<script src="portfolio.js?v=3"></script>
 </body>
 </html>

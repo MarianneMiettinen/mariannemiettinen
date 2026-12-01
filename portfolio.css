@@ -308,15 +308,6 @@ body.about-open .navlink.is-current { background: var(--pf-green); color: #fff; 
 .pf-brand--otso p { color: var(--pf-ink); }
 .pf-brand--otso p span { display: block; font-size: .62em; font-weight: 600; color: var(--pf-green); }
 
-/* Case study 2: one blurred picture. */
-.pf-single { max-width: 860px; }
-.pf-frame--blur { background: #F6F3EE; }
-.pf-frame--blur img { aspect-ratio: 16 / 9; }
-.pf-lock {
-  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
-  padding: 10px 18px; border-radius: 999px; background: rgba(30,30,28,.82);
-  color: #fff; font-size: 14px; font-weight: 700; white-space: nowrap;
-}
 
 /* Case study 3: what I delivered. */
 .pf-did {
@@ -421,3 +412,19 @@ body.about-open .navlink.is-current { background: var(--pf-green); color: #fff; 
   font: 600 clamp(15px, 4.6cqw, 28px)/1.05 'Caveat', 'Segoe Print', cursive;
   color: #D2552B; transform: rotate(-2deg); pointer-events: none;
 }
+
+/* Case study 2: the results deck, one slide at a time. Sized so the slide,
+   its heading and the buttons fit on one screen. */
+.pf-h--tight { margin-bottom: 20px; }
+.pf-deck { max-width: min(980px, calc((100svh - var(--pf-chrome) - 300px) * 1.7778)); min-width: min(100%, 560px); }
+.pf-deck__frame img { aspect-ratio: 16 / 9; object-fit: contain; background: #F4EFE7; }
+.pf-deck__bar { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 14px; }
+.pf-deck__btn {
+  display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
+  border: 1px solid var(--pf-line-2); background: var(--pf-card); color: var(--pf-green);
+  font: 700 19px/1 var(--font-body); cursor: pointer; transition: background .2s, color .2s;
+}
+.pf-deck__btn:hover:not(:disabled) { background: var(--pf-green); color: #fff; }
+.pf-deck__btn:disabled { opacity: .35; cursor: default; }
+.pf-deck__btn:focus-visible { outline: 3px solid var(--pf-green); outline-offset: 2px; }
+.pf-deck__count { min-width: 64px; text-align: center; font-weight: 700; color: var(--pf-ink); font-variant-numeric: tabular-nums; }

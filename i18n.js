@@ -92,6 +92,8 @@
     'Research on unemployed youth': 'Tutkimus työttömistä nuorista',
     'An independent needs study with 49 young people.': 'Omasta aloitteestani tekemä tutkimus ongelmien kartoittamiseksi. Kiersin kyselemässä 49 nuorelta.',
     'Method': 'Menetelmä',
+    'Results': 'Tulokset',
+    "Here's what they told me.": 'Tässä, mitä he kertoivat.',
     'I asked 49 young people 5 questions and counted every answer from the raw data.':
       'Kysyin 49 nuorelta 5 kysymystä ja laskin jokaisen vastauksen suoraan aineistosta.',
     'The results stay private until the workshop approves.': 'Tulokset pysyvät yksityisinä, kunnes työpaja hyväksyy niiden julkaisun.',

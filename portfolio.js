@@ -112,7 +112,7 @@
     if (stage.hidden || document.body.classList.contains('about-open')) return;
     if (lightbox && lightbox.open) return;
     var t = e.target;
-    if (t && t.closest && t.closest('input, textarea, select, [role="tab"], .topnav')) return;
+    if (t && t.closest && t.closest('input, textarea, select, [role="tab"], .topnav, [data-deck]')) return;
     if (studiesEl.getBoundingClientRect().top > window.innerHeight * 0.6) return;
     e.preventDefault();
     goToSlide(currentIndex() + (e.key === 'ArrowRight' ? 1 : -1));
@@ -217,6 +217,44 @@
     });
   }
 
+  /* ───────────────────── Case study 2: the results deck (EN / FI) ─── */
+  var deck = $('[data-deck]'), deckAt = 0;
+  function renderDeck() {
+    if (!deck) return;
+    var n = +deck.dataset.count, img = $('.pf-deck__img', deck), fi = lang === 'fi';
+    var num = deckAt + 1 < 10 ? '0' + (deckAt + 1) : String(deckAt + 1);
+    img.src = 'images/omnia/slides/' + (fi ? 'fi' : 'en') + '/' + num + '.webp';
+    img.alt = fi ? 'Tulosdia ' + (deckAt + 1) + ' / ' + n : 'Results slide ' + (deckAt + 1) + ' of ' + n;
+    $('.pf-deck__count', deck).textContent = (deckAt + 1) + ' / ' + n;
+    $('[data-deck-prev]', deck).disabled = deckAt === 0;
+    $('[data-deck-next]', deck).disabled = deckAt === n - 1;
+    $('[data-deck-prev]', deck).setAttribute('aria-label', fi ? 'Edellinen dia' : 'Previous slide');
+    $('[data-deck-next]', deck).setAttribute('aria-label', fi ? 'Seuraava dia' : 'Next slide');
+  }
+  function stepDeck(d) {
+    var n = +deck.dataset.count;
+    deckAt = Math.max(0, Math.min(n - 1, deckAt + d));
+    renderDeck();
+  }
+  if (deck) {
+    $('[data-deck-prev]', deck).addEventListener('click', function () { stepDeck(-1); });
+    $('[data-deck-next]', deck).addEventListener('click', function () { stepDeck(1); });
+    // ← / → page through the deck while its buttons have focus.
+    deck.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      e.preventDefault(); e.stopPropagation();
+      stepDeck(e.key === 'ArrowRight' ? 1 : -1);
+    });
+    // Phones: swipe sideways on the slide.
+    var sx = null;
+    deck.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; }, { passive: true });
+    deck.addEventListener('touchend', function (e) {
+      if (sx === null) return;
+      var dx = e.changedTouches[0].clientX - sx; sx = null;
+      if (Math.abs(dx) > 40) stepDeck(dx < 0 ? 1 : -1);
+    });
+  }
+
   /* ─────────────────────────────────────────────── EN / FI switch ─── */
   var FLAG_FI = '<svg viewBox="0 0 18 11" aria-hidden="true"><rect width="18" height="11" fill="#FFFFFF"/><rect x="5" width="3" height="11" fill="#002F6C"/><rect y="4" width="18" height="3" fill="#002F6C"/></svg>';
   var FLAG_GB = '<svg viewBox="0 0 60 30" aria-hidden="true"><rect width="60" height="30" fill="#012169"/><path d="M0 0L60 30M60 0L0 30" stroke="#FFFFFF" stroke-width="6"/><path d="M0 0L60 30M60 0L0 30" stroke="#C8102E" stroke-width="2"/><path d="M30 0V30M0 15H60" stroke="#FFFFFF" stroke-width="10"/><path d="M30 0V30M0 15H60" stroke="#C8102E" stroke-width="6"/></svg>';
@@ -235,6 +273,7 @@
     try { localStorage.setItem('pfLang', lang); } catch (e) {}
     if (window.PfI18n) window.PfI18n.apply(lang);
     renderLang();
+    renderDeck();
   }
   if (langBtn) langBtn.addEventListener('click', function () { setLang(lang === 'fi' ? 'en' : 'fi'); });
 

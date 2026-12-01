@@ -53,5 +53,11 @@ the 404s for them locally are expected.
   `Extension-Package2` (the June 2026 v1.0.0 package), early designs from
   `design-reference/`, cover = `store/hero-wide.png` (cropped).
 - **Honesty rules (MM's playbook):** only claims she has made or that are
-  documented. Case study 2 does NOT name the organisation or show findings
-  until it approves; the results image is blurred on purpose.
+  documented; translations keep every number exactly.
+- Case study 2 shows the results deck (MM's decision, 1 Dec 2026), without
+  the organisation's name and without the raw-data slide (link to the sheet).
+  Slides: `images/omnia/slides/fi|en/01–12.webp` = Google Slides "Nuorten
+  minitutkimus – tulokset" + its copy "Youth mini-study – results (EN)" in
+  MM's Drive (pages 2–12 + 14). Slide 2 (the paper questionnaire) is Finnish
+  in both; the English ideas slide (12) was rebuilt as HTML because the
+  original is a picture. Re-export both decks if MM edits them.
