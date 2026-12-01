@@ -23,27 +23,35 @@ the 404s for them locally are expected.
 
 ## Files
 - `styles.css` — original design (challenge page, About / Other projects layout).
-- `portfolio.css` — the landing page, Otso colours (paper #F7F1E7, green
+- `portfolio.css` — the landing page (Dec 2026 minimal version, MM's
+  "portfolio1" reference): centred pill nav, plain underlined tabs, covers
+  with one big picture, decision slides. Otso colours (paper #F7F1E7, green
   #2F5E43, sage #D7E2CC, Inter). Scoped to `.pf-*` / `body[data-view="study"]`
   / `.about, .work` (variables only), so the challenge page is untouched.
-- `app.js` — views (`setView`, fires a `pf:view` event), About, Other
-  projects, mobile menu, challenge grid, sign-in (Firebase via store.js).
-- `portfolio.js` — tabs, slide numbering + chapter lists, the fixed study bar
-  (which study / chapter / progress, prev-next), ← → keys, proximity scroll
-  snap (big screens with a mouse only), compare sliders, v1→v2 explorer,
-  lightbox (`data-zoom`, `data-zoom-src`, `data-gallery`), check-in game.
+- `app.js` — views (`setView`, fires `pf:view`), About, Other projects,
+  mobile menu, challenge grid, sign-in (Firebase via store.js).
+- `portfolio.js` — tabs (sticky, thin progress line), ↓ on every slide and
+  ← → keys, "Case study N →" at the end of a study, proximity scroll snap
+  (big screens with a mouse), lightbox (`img[data-zoom]` + `data-gallery`),
+  current nav pill, EN/FI switch.
+- `i18n.js` — Finnish: a dictionary English text → Finnish, applied to text
+  nodes and alt/aria-label/title. Text not in the list stays English. Add a
+  row there for every new visible text. Choice saved in localStorage `pfLang`.
 
-## Case studies
-- A study = `<article class="pf-cs" data-study=…>`; each `<section
-  class="pf-slide" data-title=…>` is one chapter (the first is the cover).
-  Numbers, chapter chips and the study bar are built from these by JS — add
-  or remove a slide and everything follows. Links: `#otso`,
-  `#youth-research`, `#castifai`.
+## Case studies (Dec 2026: fewer slides, headings carry the message)
+- A study = `<article class="pf-cs" data-study=…>` of `.pf-slide`s; the first
+  is the cover (`.pf-cover`: tag, title, one line, picture). Each other slide:
+  `.pf-step` pill, an `h3.pf-h` = `.pf-h__why` (the research, grey) + the
+  decision (black), then `.pf-ba` before → after pictures. Every slide ends
+  with `.pf-down` (↓) or, on the last one, `.pf-next` ("Case study N →").
+- Otso = cover + MM's 5 decisions (her wording, 1 Dec 2026): 4 users → one-tap
+  feelings + 4-word why; 3 users → after-session questions removed; Google
+  verification + standing out → rebrand to Otso; "the more polished, the more
+  functional" → polished design; paying user → Create a course sooner.
 - Otso screenshots (`images/otso/`) are REAL: v2 from the web app
   (intentional-youtube-source `store/render-flow.mjs` at 2×), v1 from
-  `Extension-Package2` (the June 2026 v1.0.0 package) run locally, early
-  designs from `design-reference/`. Same story in both: piano lessons, 30 min.
-- **Honesty rules (from MM's playbook):** only claims she has made or that
-  are documented (Otso CHANGELOG). Case study 2 does NOT name the
-  organisation or show findings until it approves; the results image is
-  blurred on purpose. Don't claim outcomes that weren't measured.
+  `Extension-Package2` (the June 2026 v1.0.0 package), early designs from
+  `design-reference/`, cover = `store/hero-wide.png` (cropped).
+- **Honesty rules (MM's playbook):** only claims she has made or that are
+  documented. Case study 2 does NOT name the organisation or show findings
+  until it approves; the results image is blurred on purpose.
