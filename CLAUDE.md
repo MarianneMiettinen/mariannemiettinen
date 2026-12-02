@@ -38,6 +38,9 @@ the 404s for them locally are expected.
   `html.pf-dark`, set before first paint from localStorage `pfDark`. Dark
   values are the `html.pf-dark` block at the end of portfolio.css (variables +
   green buttons kept deep green #40805B). Hidden on the challenge page.
+- Sign in (`#authWrap`) is the last item in `.pf-tools` (far right) on wide
+  screens; on phones (≤ 720px) portfolio.js `placeSignIn` moves it to the end
+  of the menu — no room beside the menu button.
 - `i18n.js` — Finnish: a dictionary English text → Finnish, applied to text
   nodes and alt/aria-label/title. Text not in the list stays English. Add a
   row there for every new visible text. Choice saved in localStorage `pfLang`.

@@ -278,6 +278,23 @@
   }
   if (langBtn) langBtn.addEventListener('click', function () { setLang(lang === 'fi' ? 'en' : 'fi'); });
 
+  /* ─────────────────────────────── Sign in: far right, or in the menu ─── */
+  /* Wide screens: Sign in is the last thing in the top bar (MM, 2 Dec 2026).
+     Phones (≤ 720px): no room beside the menu button, so it moves back to
+     the end of the menu. app.js finds it by id, so moving it is safe. */
+  var authWrapEl = document.getElementById('authWrap');
+  var toolsEl = document.querySelector('.topbar .pf-tools');
+  var menuEl = document.getElementById('topnav');
+  var phoneMq = window.matchMedia('(max-width: 720px)');
+  function placeSignIn() {
+    if (!authWrapEl || !toolsEl || !menuEl) return;
+    var home = phoneMq.matches ? menuEl : toolsEl;
+    if (authWrapEl.parentNode !== home) home.appendChild(authWrapEl);
+  }
+  placeSignIn();
+  if (phoneMq.addEventListener) phoneMq.addEventListener('change', placeSignIn);
+  else if (phoneMq.addListener) phoneMq.addListener(placeSignIn);
+
   /* ───────────────────────────────────────────── Dark mode switch ─── */
   var themeBtn = document.getElementById('pfTheme');
   function renderTheme() {
