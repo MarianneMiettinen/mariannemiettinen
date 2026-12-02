@@ -274,8 +274,26 @@
     if (window.PfI18n) window.PfI18n.apply(lang);
     renderLang();
     renderDeck();
+    renderTheme();
   }
   if (langBtn) langBtn.addEventListener('click', function () { setLang(lang === 'fi' ? 'en' : 'fi'); });
+
+  /* ───────────────────────────────────────────── Dark mode switch ─── */
+  var themeBtn = document.getElementById('pfTheme');
+  function renderTheme() {
+    if (!themeBtn) return;
+    var dark = document.documentElement.classList.contains('pf-dark'), fi = lang === 'fi';
+    themeBtn.setAttribute('aria-checked', dark ? 'true' : 'false');
+    var label = dark ? (fi ? 'Vaalea tila' : 'Light mode') : (fi ? 'Tumma tila' : 'Dark mode');
+    themeBtn.setAttribute('aria-label', label);
+    themeBtn.title = label;
+  }
+  if (themeBtn) themeBtn.addEventListener('click', function () {
+    var dark = document.documentElement.classList.toggle('pf-dark');
+    try { localStorage.setItem('pfDark', dark ? '1' : '0'); } catch (e) {}
+    renderTheme();
+  });
+  renderTheme();
 
   /* ───────────────────────────────────────────────────────── Start ─── */
   var start = 'otso';

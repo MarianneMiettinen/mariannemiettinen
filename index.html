@@ -23,10 +23,11 @@
      is why a deployed change could sit live and invisible for days. Bump the
      number on a file's line below whenever that file changes,
      and every visitor picks up the new files on their next load. -->
+<script src="theme.js?v=1"></script>
 <link rel="stylesheet" href="styles.css?v=4">
 <!-- The landing page's design (Otso colours). Scoped, so the 30-app
      challenge page keeps the dark design from styles.css. -->
-<link rel="stylesheet" href="portfolio.css?v=5">
+<link rel="stylesheet" href="portfolio.css?v=6">
 </head>
 <body>
 
@@ -36,7 +37,11 @@
 
   <!-- EN / FI, like Otso's: the current language as a drawn flag + code; one
        tap switches. Filled by portfolio.js (the Finnish texts are in i18n.js). -->
-  <button class="pf-lang" id="pfLang" type="button"></button>
+  <div class="pf-tools">
+    <button class="pf-lang" id="pfLang" type="button"></button>
+    <!-- Dark mode, like Otso's: a moon (a sun while dark is on). -->
+    <button class="pf-theme" id="pfTheme" type="button" role="switch" aria-checked="false" aria-label="Dark mode" title="Dark mode"><svg class="pf-theme__moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="pf-theme__sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
 
 
   <!-- Below 720px the four links cannot fit beside the title, so they collapse
@@ -636,7 +641,7 @@
 <script src="firebase-config.js?v=2"></script>
 <script src="store.js?v=2"></script>
 <script src="app.js?v=5"></script>
-<script src="i18n.js?v=5"></script>
-<script src="portfolio.js?v=3"></script>
+<script src="i18n.js?v=6"></script>
+<script src="portfolio.js?v=4"></script>
 </body>
 </html>

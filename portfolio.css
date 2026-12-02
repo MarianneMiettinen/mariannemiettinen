@@ -52,7 +52,7 @@ html.pf-snap .pf-slide { scroll-snap-align: start; }
 }
 .topbar .brand  { grid-area: brand; }
 .topbar .topnav { grid-area: nav; justify-self: center; }
-.topbar .pf-lang { grid-area: lang; justify-self: end; }
+.topbar .pf-tools { grid-area: lang; justify-self: end; display: flex; gap: 8px; align-items: center; }
 
 body[data-view="study"] .topbar,
 body.about-open .topbar {
@@ -428,3 +428,43 @@ body.about-open .navlink.is-current { background: var(--pf-green); color: #fff; 
 .pf-deck__btn:disabled { opacity: .35; cursor: default; }
 .pf-deck__btn:focus-visible { outline: 3px solid var(--pf-green); outline-offset: 2px; }
 .pf-deck__count { min-width: 64px; text-align: center; font-weight: 700; color: var(--pf-ink); font-variant-numeric: tabular-nums; }
+
+/* ══ DARK MODE (html.pf-dark — the moon in the top bar) ═══════════════
+   Otso's dark colours. Most of the page follows the variables; the rest
+   (green buttons with white text, see-through bars) is set below. The
+   30-app challenge page is dark already and stays as it is. */
+.pf-theme {
+  display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
+  border: 1px solid #ECE5D9; background: #FDFCFB; color: #3D3832; cursor: pointer; flex-shrink: 0;
+}
+.pf-theme:hover { border-color: var(--pf-green); color: var(--pf-green); }
+.pf-theme:focus-visible { outline: 3px solid var(--pf-green); outline-offset: 2px; }
+.pf-theme svg { width: 19px; height: 19px; }
+.pf-theme__sun { display: none; }
+/* The challenge page is dark already — the switch would do nothing there. */
+body[data-view="home"]:not(.about-open) .pf-theme { display: none; }
+html.pf-dark .pf-theme__moon { display: none; }
+html.pf-dark .pf-theme__sun { display: block; }
+
+html.pf-dark {
+  --pf-paper: #242321; --pf-card: #2E2C29; --pf-ink: #F1EEE8; --pf-text: #D9D4CB; --pf-muted: #A8A096;
+  --pf-line: #3A3733; --pf-line-2: #4A4640; --pf-green: #86C29B; --pf-green-2: #9FD1B0;
+  --pf-sage: #353B2E; --pf-mint: #9FD1B0; --pf-soft: #2F3A30;
+  --pf-shadow: 0 1px 2px rgba(0,0,0,.3), 0 16px 40px rgba(0,0,0,.35);
+  --pf-shadow-sm: 0 1px 2px rgba(0,0,0,.3), 0 6px 16px rgba(0,0,0,.25);
+  color-scheme: dark;
+}
+html.pf-dark body[data-view="study"] .topbar,
+html.pf-dark body.about-open .topbar { background: rgba(36,35,33,.92); border-bottom-color: rgba(255,255,255,.07); }
+html.pf-dark .pf-tabsbar { background: rgba(36,35,33,.94); }
+html.pf-dark .pf-lang, html.pf-dark .pf-theme { background: #2E2C29; border-color: #4A4640; color: #E8E4DD; }
+/* Green surfaces with white text keep a deep green, so the text stays readable. */
+html.pf-dark .navlink.is-current,
+html.pf-dark .pf-btn--primary, html.pf-dark .pf-next, html.pf-dark .pf-step b,
+html.pf-dark .pf-ext:hover, html.pf-dark .pf-down:hover, html.pf-dark .pf-deck__btn:hover:not(:disabled) { background: #40805B; color: #FDFCFB; }
+html.pf-dark .pf-btn--primary:hover, html.pf-dark .pf-next:hover { background: #4E8A65; }
+html.pf-dark .pf-contact { background: #2F5E43; }
+html.pf-dark .pf-ext:hover .pf-ext__icon path { stroke: #40805B; }
+html.pf-dark .pf-ext__icon path { stroke: #242321; }
+html.pf-dark .pf-deck__frame img { background: #2E2C29; }
+html.pf-dark .pf-hero__photo { -webkit-mask-image: linear-gradient(to bottom, #000 86%, transparent 100%); mask-image: linear-gradient(to bottom, #000 86%, transparent 100%); }

@@ -34,6 +34,10 @@ the 404s for them locally are expected.
   ← → keys, "Case study N →" at the end of a study, proximity scroll snap
   (big screens with a mouse), lightbox (`img[data-zoom]` + `data-gallery`),
   current nav pill, EN/FI switch.
+- `theme.js` + the moon button `#pfTheme` — dark mode (Otso's colours): class
+  `html.pf-dark`, set before first paint from localStorage `pfDark`. Dark
+  values are the `html.pf-dark` block at the end of portfolio.css (variables +
+  green buttons kept deep green #40805B). Hidden on the challenge page.
 - `i18n.js` — Finnish: a dictionary English text → Finnish, applied to text
   nodes and alt/aria-label/title. Text not in the list stays English. Add a
   row there for every new visible text. Choice saved in localStorage `pfLang`.
