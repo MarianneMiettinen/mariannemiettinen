@@ -285,7 +285,7 @@
   var authWrapEl = document.getElementById('authWrap');
   var toolsEl = document.querySelector('.topbar .pf-tools');
   var menuEl = document.getElementById('topnav');
-  var phoneMq = window.matchMedia('(max-width: 720px)');
+  var phoneMq = window.matchMedia('(max-width: 1020px)');
   function placeSignIn() {
     if (!authWrapEl || !toolsEl || !menuEl) return;
     var home = phoneMq.matches ? menuEl : toolsEl;

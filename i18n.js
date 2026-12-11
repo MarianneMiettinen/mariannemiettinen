@@ -29,6 +29,8 @@
     // ── hero ──
     "Hi, I'm": 'Hei, olen',
     'UX / Product Designer · Espoo, Finland': 'UX- ja tuotesuunnittelija · Espoo',
+    'These days I prototype mostly with AI': 'Nykyään teen prototyypit enimmäkseen tekoälyllä',
+    'Otso 2.0 was made this way': 'Otso 2.0 tehtiin näin',
     'I design research-informed products that help people spend their time with intention.':
       'Suunnittelen tutkimukseen perustuvia palveluita, jotka auttavat käyttämään aikaa tarkoituksellisesti.',
     'See my case studies': 'Katso tapaustutkimukset',

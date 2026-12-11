@@ -217,7 +217,7 @@ body.about-open .back    { display: none; }
 .navtoggle[aria-expanded="true"] .navtoggle__bars::before { transform: translateY(6px) rotate(45deg); }
 .navtoggle[aria-expanded="true"] .navtoggle__bars::after  { transform: translateY(-6px) rotate(-45deg); }
 
-@media (max-width: 720px) {
+@media (max-width: 1020px) {
   .topbar { grid-template-columns: 1fr auto; padding: 12px 16px 10px; }
   .tracker { grid-row: 2; grid-column: 1 / -1; margin-top: 8px; }
   .brand { font-size: 12px; }
@@ -1695,7 +1695,7 @@ body.about-open .back    { display: none; }
 }
 .authpanel__go--out:hover { border-color: var(--fg); filter: none; }
 
-@media (max-width: 720px) {
+@media (max-width: 1020px) {
   .authpanel { right: -10px; width: 200px; }
 }
 

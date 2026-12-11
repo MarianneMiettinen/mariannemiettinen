@@ -39,8 +39,12 @@ the 404s for them locally are expected.
   values are the `html.pf-dark` block at the end of portfolio.css (variables +
   green buttons kept deep green #40805B). Hidden on the challenge page.
 - Sign in (`#authWrap`) is the last item in `.pf-tools` (far right) on wide
-  screens; on phones (≤ 720px) portfolio.js `placeSignIn` moves it to the end
-  of the menu — no room beside the menu button.
+  screens; at ≤ 1020px (menu button shows from there — the bar can't fit
+  the nav + 3 buttons below that) portfolio.js `placeSignIn` moves it to the
+  end of the menu.
+- Hero post-it `.pf-ai-note` ("These days I prototype mostly with AI" /
+  "Otso 2.0 was made this way", MM's words, 11 Dec 2026): anchored to the top
+  of the photo, lifted so it only touches the top of the head — never the face.
 - `i18n.js` — Finnish: a dictionary English text → Finnish, applied to text
   nodes and alt/aria-label/title. Text not in the list stays English. Add a
   row there for every new visible text. Choice saved in localStorage `pfLang`.
