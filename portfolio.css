@@ -483,3 +483,34 @@ body[data-view="study"] .pf-tools .navlink--auth:hover,
 body.about-open .pf-tools .navlink--auth:hover { border-color: var(--pf-green); color: var(--pf-green); background: #FDFCFB; }
 html.pf-dark body[data-view="study"] .pf-tools .navlink--auth,
 html.pf-dark body.about-open .pf-tools .navlink--auth { background: #2E2C29; border-color: #5A554D; color: #E8E4DD; }
+
+/* ══ PHONE: the login box inside the menu (11 Dec 2026) ════════════════
+   styles.css asks for an in-flow box on phones, but its later desktop rule
+   (position: absolute) won, so the box hung below the menu, half hidden.
+   Here it opens inside the menu, under "Sign in", in the page's colours. */
+@media (max-width: 720px) {
+  .topnav .authwrap { width: 100%; }
+  .topnav .authpanel {
+    position: static; width: auto; right: auto; top: auto;
+    margin-top: 8px; box-shadow: none;
+  }
+  body[data-view="study"] .topnav .authpanel,
+  body.about-open .topnav .authpanel {
+    background: var(--pf-paper); border: 1px solid var(--pf-line); border-radius: 14px;
+  }
+  body[data-view="study"] .topnav .authpanel__label,
+  body.about-open .topnav .authpanel__label { color: var(--pf-muted); }
+  body[data-view="study"] .topnav .authpanel__input,
+  body.about-open .topnav .authpanel__input {
+    background: var(--pf-card); border-color: var(--pf-line-2); color: var(--pf-ink);
+    font-size: 16px; /* 16px stops iPhones zooming in when the field is tapped */
+  }
+  body[data-view="study"] .topnav .authpanel__go,
+  body.about-open .topnav .authpanel__go { background: var(--pf-green); border-color: var(--pf-green); }
+  html.pf-dark body[data-view="study"] .topnav .authpanel__go,
+  html.pf-dark body.about-open .topnav .authpanel__go { background: #40805B; border-color: #40805B; }
+  body[data-view="study"] .topnav .authpanel__go--out,
+  body.about-open .topnav .authpanel__go--out { background: transparent; color: var(--pf-ink); border-color: var(--pf-line-2); }
+  body[data-view="study"] .topnav .authpanel__who,
+  body.about-open .topnav .authpanel__who { color: var(--pf-text); }
+}
